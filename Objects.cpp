@@ -14,6 +14,7 @@
 *****************************************************************************************/
 
 #include "Objects.h"
+#include <cmath>
 #include <GL/glui.h>
 
 #include "load3ds.c"
@@ -406,6 +407,7 @@ TEscena::TEscena() {
     culling = 0;
 
     scale = 100.0;
+    view_scale_z = 1.0f;
     xy_aspect = 1;
     last_x = 0;
     last_y = 0;
@@ -565,6 +567,7 @@ void __fastcall TEscena::Render()
     viewMatrix      = glm::mat4(1.0f);
     rotateMatrix    = glm::make_mat4(view_rotate);
     viewMatrix      = glm::translate(viewMatrix,glm::vec3(view_position[0], view_position[1], view_position[2]));
+    viewMatrix      = glm::scale(viewMatrix, glm::vec3(1.0f, 1.0f, view_scale_z));
     viewMatrix      = viewMatrix*rotateMatrix;
     viewMatrix      = glm::rotate(viewMatrix, glm::radians(42.0f), glm::vec3(1, 0, 0));
     viewMatrix      = glm::scale(viewMatrix,glm::vec3(scale/100.0, scale/100.0, scale/100.0));
@@ -629,7 +632,7 @@ void __fastcall TEscena::CrearEscenario()
 
 //************************************************************** Clase TGui
 
-TGui::TGui()
+TGui::TGui() : botonVista(-1), modificadoresVista(0), movioVista(false)
 {
     sel = 1;
     enable_panel2 = 1;
@@ -840,6 +843,9 @@ void __fastcall TGui::ControlCallback( int control )
             memcpy(escena.view_position,view_position_c,3*sizeof(float));
             view_rot->reset();
             escena.scale = 100.0;
+            escena.view_scale_z = 1.0f;
+            botonVista = -1;
+            glui2->sync_live();
             break;
         }
         case SEL_ID: {
@@ -892,15 +898,83 @@ void __fastcall TGui::Reshape( int xx, int yy )
 
 /***************************************** gui::motion() **********/
 
-void __fastcall TGui::Motion(int x, int y )
+void __fastcall TGui::Motion(int x, int y)
 {
+    if (botonVista < 0)
+        return;
+
+    const int dx = x - escena.last_x;
+    const int dy = y - escena.last_y;
+    escena.last_x = x;
+    escena.last_y = y;
+    if (dx == 0 && dy == 0)
+        return;
+
+    const bool primerMovimiento = !movioVista;
+    movioVista = true;
+    if (!enable_panel2)
+        return;
+
+    if (primerMovimiento) {
+        // Detener la inercia de GLUI conservando la orientación actual.
+        const glm::mat4 giro = glm::make_mat4(escena.view_rotate);
+        view_rot->reset();
+        memcpy(escena.view_rotate, glm::value_ptr(giro), sizeof(escena.view_rotate));
+    }
+
+    const bool ejeZ = (modificadoresVista & GLUT_ACTIVE_CTRL) != 0;
+    if (botonVista == GLUT_RIGHT_BUTTON) {
+        const float factor = std::exp(-0.01f * dy);
+        if (ejeZ)
+            escena.view_scale_z = glm::clamp(escena.view_scale_z * factor, 0.2f, 5.0f);
+        else
+            escena.scale = glm::clamp(escena.scale * factor, 5.0f, 800.0f);
+    } else if (modificadoresVista & GLUT_ACTIVE_SHIFT) {
+        GLint viewport[4];
+        glGetIntegerv(GL_VIEWPORT, viewport);
+        if (viewport[3] > 0) {
+            const float distancia = glm::max(1.0f, std::fabs(escena.view_position[2]));
+            const float unidades = 2.0f * distancia / (viewport[3] * escena.projectionMatrix[1][1]);
+            if (ejeZ) {
+                escena.view_position[2] -= dy * unidades;
+            } else {
+                escena.view_position[0] += dx * unidades;
+                escena.view_position[1] -= dy * unidades;
+            }
+        }
+    } else {
+        const float paso = glm::radians(0.35f);
+        glm::mat4 giro(1.0f);
+        if (ejeZ) {
+            giro = glm::rotate(giro, dx * paso, glm::vec3(0, 0, 1));
+        } else {
+            giro = glm::rotate(giro, dy * paso, glm::vec3(1, 0, 0));
+            giro = glm::rotate(giro, dx * paso, glm::vec3(0, 1, 0));
+        }
+        giro *= glm::make_mat4(escena.view_rotate);
+        memcpy(escena.view_rotate, glm::value_ptr(giro), sizeof(escena.view_rotate));
+    }
+
+    glui2->sync_live();
     glutPostRedisplay();
 }
 
 /***************************************** gui::Mouse() **********/
 
-void __fastcall TGui::Mouse(int button, int button_state, int x, int y )
+void __fastcall TGui::Mouse(int button, int button_state, int x, int y)
 {
-    escena.Pick3D(x, y);
+    if (button_state == GLUT_DOWN && botonVista < 0 &&
+        (button == GLUT_LEFT_BUTTON || button == GLUT_RIGHT_BUTTON)) {
+        botonVista = button;
+        // GLUT entrega los modificadores al pulsar el botón.
+        modificadoresVista = glutGetModifiers();
+        movioVista = false;
+        escena.last_x = x;
+        escena.last_y = y;
+    } else if (button_state == GLUT_UP && button == botonVista) {
+        botonVista = -1;
+        if (button == GLUT_LEFT_BUTTON && modificadoresVista == 0 && !movioVista &&
+            x == escena.last_x && y == escena.last_y)
+            escena.Pick3D(x, y);
+    }
 }
-

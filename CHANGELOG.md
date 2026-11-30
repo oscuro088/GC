@@ -4,6 +4,13 @@ Este archivo recoge los cambios realizados con Codex. Añade cada cambio al hist
 
 ## 2026-11-30
 
+### Control de la cámara con el ratón (apartado 1.6)
+
+- En la vista 3D, arrastra con el botón izquierdo para girar. Mantén Ctrl al iniciar el arrastre para girar en el eje Z.
+- Arrastra con Mayús y el botón izquierdo para desplazar la vista en X e Y. Añade Ctrl para desplazarla en Z.
+- Arrastra verticalmente con el botón derecho para cambiar el zoom. Mantén Ctrl al iniciar el arrastre para escalar solo la profundidad de la vista.
+- Los controles del panel siguen sincronizados. «Resetear Posicion» recupera el encuadre inicial y restablece ambos escalados.
+
 ### Escena de la ciudad
 
 - Se creó un parque con la fuente en el centro y ocho manzanas de edificios conectadas por calles.

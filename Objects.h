@@ -157,6 +157,7 @@ public: // Atributos de la clase
         GLfloat view_position[3];
         GLfloat view_rotate[16];
         float   scale;
+        float   view_scale_z;
 
 public: // Métodos
 		TEscena();
@@ -209,6 +210,11 @@ public:
         void __fastcall Reshape( int x, int y  );
         void __fastcall Motion( int x, int y  );
         void __fastcall Mouse(int button, int button_state, int x, int y );
+
+private:
+        int botonVista;
+        int modificadoresVista;
+        bool movioVista;
 };
 
 //************************************************************** Variables de clase
