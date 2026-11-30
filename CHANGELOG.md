@@ -1,0 +1,20 @@
+# Historial de cambios de CarGL
+
+Este archivo recoge los cambios realizados con Codex. Añade cada cambio al historial en el mismo commit que lo incorpora, con la fecha y un resumen breve.
+
+## 2026-11-30
+
+### Escena de la ciudad
+
+- Se creó un parque con la fuente en el centro y ocho manzanas de edificios conectadas por calles.
+- Se colocaron 8 palmeras, 8 bancos, 12 farolas y 2 papeleras en cada manzana, incluido el parque.
+- Se corrigieron los orígenes de los modelos y la escala de la farola para reproducir la distribución de la exportación 3DS de referencia.
+- Las instancias de cada modelo comparten un búfer de OpenGL. Se ajustó la vista inicial para mostrar toda la ciudad y se situaron los dos coches sobre una calle.
+
+[Commit `7a42f21`](https://github.com/oscuro088/GC/commit/7a42f213e49a4383708c22a25d1c84dbc3940763)
+
+## 2026-11-24
+
+- Se incorporó `piso.3ds` a la escena. [`d1128d6`](https://github.com/oscuro088/GC/commit/d1128d6efe4cfe6ab5850f93db71df21c2118ef6)
+- Se centró el piso en los ejes X y Z. [`d26efa9`](https://github.com/oscuro088/GC/commit/d26efa952feacc451d5936d1c24a7a981210ef24)
+- Se alineó la base del piso con el suelo de la escena en `Y = 0`. [`9641e32`](https://github.com/oscuro088/GC/commit/9641e3224e9b5e8650687c38ed0e928396b1e680)
