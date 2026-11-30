@@ -22,6 +22,7 @@
 #include "Shader.h"
 #include "Program.h"
 
+#include <vector>
 #include <GL/glui.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -33,6 +34,11 @@
 #define PAPELERA_ID     21
 #define PALMERA_ID      22
 #define PISO_ID         23
+#define PARQUE_ID       24
+#define FUENTE_ID       25
+#define FAROLA_ID       26
+#define BANCO_ID        27
+#define CALLES_ID       28
 #define COCHE_ID	    500
 
 
@@ -88,6 +94,7 @@ public: // Atributos de la clase
 
         float   *modelo1;        // modelo a representar
 		int     num_vertices1;   // número de vértices
+        GLuint  bufferCiudad;
 
 public: // Métodos
  		TPrimitiva(int DL, int tipo);
@@ -100,11 +107,10 @@ class TEscena
 {
 public: // Atributos de la clase
 		int   	seleccion;   	// Objeto seleccionado, 0=ninguno
-        int		num_objects;    // Número de objetos (excepto coches)
         int     num_cars;       // Número de coches
 
         TPrimitiva  *cars[10];
-        TPrimitiva  *objects[100];
+        std::vector<TPrimitiva*> objects;
 
         // Handles de los attributes y uniforms
         int aPositionLocation;

@@ -36,7 +36,7 @@ GLfloat mat_shininess_c[1] = { 100.0f };
 
 // Matriz de 4x4 = (I)
 float view_rotate_c[16] = { 1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1 };
-float view_position_c[3] = { 0.0, -2.0, -9.0 };
+float view_position_c[3] = { 0.0, 8.0, -190.0 };
 
 float coloresc_c[2][4] = { {0.8, 0.5, 0.0, 1.0}, {0.5, 0.5, 0.5, 1.0}}; // Color del coche
 float coloresr_c[2][4] = { {0.3, 0.3, 0.3, 1.0}, {1.0, 1.0, 1.0, 1.0}}; // Color de la carretera
@@ -46,6 +46,82 @@ float coloresr_c[2][4] = { {0.3, 0.3, 0.3, 1.0}, {1.0, 1.0, 1.0, 1.0}}; // Color
 TEscena escena;
 TGui    gui;
 
+namespace {
+const float baseCiudad = -3.2728481f;
+const float superficieCiudad = -3.0973783f - baseCiudad;
+const float pasoManzana = 34.995308f;
+
+struct ModeloCiudad {
+    int tipo;
+    char ruta[48];
+    float color[4];
+    float origenX, origenY, origenZ, escala;
+    GLuint buffer;
+    int vertices;
+};
+
+// Orígenes de los modelos exportados y escala de la farola en la escena.
+ModeloCiudad modelosCiudad[] = {
+    {PAPELERA_ID, "../../Modelos/papelera.3ds",  {0.36f, 0.40f, 0.36f, 1.0f},  -8.014971f, baseCiudad, -12.502423f, 1.0f,       0, -1},
+    {PALMERA_ID,  "../../Modelos/palmera.3ds",   {0.28f, 0.57f, 0.20f, 1.0f}, -48.095963f, baseCiudad,  26.406574f, 1.0f,       0, -1},
+    {PISO_ID,     "../../Modelos/piso.3ds",      {0.72f, 0.67f, 0.57f, 1.0f}, -69.990593f, baseCiudad,  34.995308f, 1.0f,       0, -1},
+    {PARQUE_ID,   "../../Modelos/parque.3ds",    {0.30f, 0.53f, 0.22f, 1.0f}, -34.995308f, baseCiudad,  34.995308f, 1.0f,       0, -1},
+    {FUENTE_ID,   "../../Modelos/fuente.3ds",    {0.60f, 0.72f, 0.75f, 1.0f}, -34.771545f, baseCiudad,  34.976818f, 1.0f,       0, -1},
+    {FAROLA_ID,   "../../Modelos/farola.3ds",    {0.55f, 0.57f, 0.59f, 1.0f},   0.0f,      33.857029f,   0.0f,      0.1544182f, 0, -1},
+    {BANCO_ID,    "../../Modelos/banco.3ds",     {0.57f, 0.34f, 0.18f, 1.0f}, -24.665136f, baseCiudad,  31.670235f, 1.0f,       0, -1},
+    {CALLES_ID,   "../../Modelos/carretera.3ds", {0.31f, 0.33f, 0.36f, 1.0f}, -69.990593f, baseCiudad,   0.0f,      1.0f,       0, -1},
+};
+
+struct PosicionMobiliario {
+    int tipo;
+    float x, z, giro;
+};
+
+// Coordenadas relativas al centro de una manzana, tomadas de la exportación.
+const PosicionMobiliario mobiliario[] = {
+    {PALMERA_ID,  12.7622f,   8.3562f,   0},
+    {PALMERA_ID,  12.7622f,  -8.5983f,   0},
+    {PALMERA_ID, -13.1007f,  -8.5887f,   0},
+    {PALMERA_ID, -13.0914f,   8.3562f,   0},
+    {PALMERA_ID,  -8.5525f, -13.1369f,   0},
+    {PALMERA_ID,   8.3983f, -13.1369f,   0},
+    {PALMERA_ID,   8.3983f,  12.9043f,   0},
+    {PALMERA_ID,  -8.5433f,  12.9043f,   0},
+    {BANCO_ID,   -10.2654f,  -3.3179f, 180},
+    {BANCO_ID,    10.3302f,  -3.3251f,   0},
+    {BANCO_ID,    10.3302f,   3.3228f,   0},
+    {BANCO_ID,     3.3287f, -10.2982f,  90},
+    {BANCO_ID,    -3.3169f, -10.2982f,  90},
+    {BANCO_ID,    -3.3097f,  10.3205f, -90},
+    {BANCO_ID,     3.3228f,  10.3205f, -90},
+    {BANCO_ID,   -10.2654f,   3.3276f, 180},
+    {FAROLA_ID,   -4.2259f,  12.2841f,   0},
+    {FAROLA_ID,   -4.2259f, -12.2841f,   0},
+    {FAROLA_ID,  -12.2821f,  -4.2259f, -90},
+    {FAROLA_ID,   12.2862f,  -4.2259f, -90},
+    {FAROLA_ID,    0.0040f,  12.2841f,   0},
+    {FAROLA_ID,    0.0040f, -12.2841f,   0},
+    {FAROLA_ID,  -12.2821f,   0.0041f, -90},
+    {FAROLA_ID,   12.2862f,   0.0041f, -90},
+    {FAROLA_ID,    4.2249f,  12.2841f,   0},
+    {FAROLA_ID,    4.2249f, -12.2841f,   0},
+    {FAROLA_ID,  -12.2821f,   4.2249f, -90},
+    {FAROLA_ID,   12.2862f,   4.2249f, -90},
+    {PAPELERA_ID, -8.0319f,  12.5801f, 180},
+    {PAPELERA_ID, -8.0150f, -12.5024f,   0},
+};
+
+TPrimitiva *CrearObjetoCiudad(int tipo, float x, float y, float z, float giro = 0.0f)
+{
+    TPrimitiva *objeto = new TPrimitiva(tipo, tipo);
+    objeto->tx = x;
+    objeto->ty = y;
+    objeto->tz = z;
+    objeto->ry = giro;
+    return objeto;
+}
+}
+
 //************************************************************** Clase TPrimitiva
 
 TPrimitiva::TPrimitiva(int DL, int t)
@@ -53,6 +129,7 @@ TPrimitiva::TPrimitiva(int DL, int t)
 
     ID   = DL;
     tipo = t;
+    bufferCiudad = 0;
 
     sx = sy = sz = 1;
     rx = ry = rz = 0;
@@ -81,39 +158,49 @@ TPrimitiva::TPrimitiva(int DL, int t)
             modelo1 = NULL;
             break;
 		}
-		case PAPELERA_ID: {  // Creación de la papelera
-		    tz = ty = 0;
-            tx = -27;
-
-            memcpy(colores, coloresr_c, 8*sizeof(float));
-
-            //************************ Cargar modelos 3ds ***********************************
-            // formato 8 floats por vértice (x, y, z, A, B, C, u, v)
-            modelo0 = Load3DS("../../Modelos/papelera.3ds", &num_vertices0);
-            modelo1 = NULL;
-            break;
-		}
-		case PALMERA_ID: {  // Creación de la papelera
-		    tz = ty = 0;
-            tx = -27;
-
-            memcpy(colores, coloresr_c, 8*sizeof(float));
-
-            //************************ Cargar modelos 3ds ***********************************
-            // formato 8 floats por vértice (x, y, z, A, B, C, u, v)
-            modelo0 = Load3DS("../../Modelos/palmera2.3ds", &num_vertices0);
-            modelo1 = NULL;
-            break;
-		}
-		case PISO_ID: {
+        case PAPELERA_ID:
+        case PALMERA_ID:
+        case PISO_ID:
+        case PARQUE_ID:
+        case FUENTE_ID:
+        case FAROLA_ID:
+        case BANCO_ID:
+        case CALLES_ID: {
             tx = ty = tz = 0;
+            memcpy(colores, coloresr_c, sizeof(colores));
+            modelo0 = modelo1 = NULL;
+            num_vertices0 = num_vertices1 = 0;
 
-            memcpy(colores, coloresr_c, 8*sizeof(float));
+            // Cada malla se carga una vez y sus instancias comparten el buffer.
+            for (size_t i = 0; i < sizeof(modelosCiudad) / sizeof(modelosCiudad[0]); ++i) {
+                ModeloCiudad &modelo = modelosCiudad[i];
+                if (modelo.tipo != tipo)
+                    continue;
 
-            modelo0 = Load3DS("../../Modelos/piso.3ds", &num_vertices0);
-            modelo1 = NULL;
+                if (modelo.vertices < 0) {
+                    modelo.vertices = 0;
+                    float *datos = Load3DS(modelo.ruta, &modelo.vertices);
+                    if (datos && modelo.vertices > 0) {
+                        for (int v = 0; v < modelo.vertices; ++v) {
+                            float *vertice = datos + v * 8;
+                            vertice[0] = (vertice[0] - modelo.origenX) * modelo.escala;
+                            vertice[1] = (vertice[1] - modelo.origenY) * modelo.escala;
+                            vertice[2] = (vertice[2] - modelo.origenZ) * modelo.escala;
+                        }
+                        glGenBuffers(1, &modelo.buffer);
+                        glBindBuffer(GL_ARRAY_BUFFER, modelo.buffer);
+                        glBufferData(GL_ARRAY_BUFFER, modelo.vertices * STRIDE, datos, GL_STATIC_DRAW);
+                        glBindBuffer(GL_ARRAY_BUFFER, 0);
+                    }
+                    free(datos);
+                }
+                bufferCiudad = modelo.buffer;
+                num_vertices0 = modelo.vertices;
+                memcpy(colores[0], modelo.color, sizeof(modelo.color));
+                break;
+            }
             break;
-		}
+        }
 		case COCHE_ID: { // Creación del coche
 
 		    tx = -2.0;
@@ -191,53 +278,31 @@ void __fastcall TPrimitiva::Render(int seleccion, bool reflejo)
             }
             break;
              }
-             case PAPELERA_ID: {
-            if (escena.show_road) {
-                // Cálculo de la ModelView
-                modelMatrix     = glm::mat4(1.0f); // matriz identidad
-
-                modelMatrix     = glm::translate(modelMatrix, glm::vec3(tx, ty, tz));
-                modelMatrix     = glm::rotate(modelMatrix, (float) glm::radians(ry), glm::vec3(0,1,0)); // rotación alrededor del eje y en radianes
-
-                modelViewMatrix = escena.viewMatrix * modelMatrix;
-                // Envía nuestra ModelView al Vertex Shader
-                glUniformMatrix4fv(escena.uMVMatrixLocation, 1, GL_FALSE, &modelViewMatrix[0][0]);
-
-                // Pintar la carretera
-                glUniform4fv(escena.uColorLocation, 1, colores[0]);
-                //                   Asociamos los vértices y sus normales
-                glVertexAttribPointer(escena.aPositionLocation, POSITION_COMPONENT_COUNT, GL_FLOAT, false, STRIDE, modelo0);
-                glVertexAttribPointer(escena.aNormalLocation, NORMAL_COMPONENT_COUNT, GL_FLOAT, false, STRIDE, modelo0+3);
-
-                glDrawArrays(GL_TRIANGLES, 0, num_vertices0);
-            }
-            break;
-        }
+        case PAPELERA_ID:
+        case PALMERA_ID:
         case PISO_ID:
-        case PALMERA_ID: {
-            if (escena.show_road) {
-                // Cálculo de la ModelView
-                modelMatrix     = glm::mat4(1.0f); // matriz identidad
-
-                modelMatrix     = glm::translate(modelMatrix, glm::vec3(tx, ty, tz));
-                modelMatrix     = glm::rotate(modelMatrix, (float) glm::radians(ry), glm::vec3(0,1,0)); // rotación alrededor del eje y en radianes
-
+        case PARQUE_ID:
+        case FUENTE_ID:
+        case FAROLA_ID:
+        case BANCO_ID:
+        case CALLES_ID: {
+            if (escena.show_road && bufferCiudad) {
+                modelMatrix = glm::translate(glm::mat4(1.0f), glm::vec3(tx, ty, tz));
+                modelMatrix = glm::rotate(modelMatrix, glm::radians(ry), glm::vec3(0, 1, 0));
                 modelViewMatrix = escena.viewMatrix * modelMatrix;
-                // Envía nuestra ModelView al Vertex Shader
                 glUniformMatrix4fv(escena.uMVMatrixLocation, 1, GL_FALSE, &modelViewMatrix[0][0]);
-
-                // Pintar la carretera
                 glUniform4fv(escena.uColorLocation, 1, colores[0]);
-                //                   Asociamos los vértices y sus normales
-                glVertexAttribPointer(escena.aPositionLocation, POSITION_COMPONENT_COUNT, GL_FLOAT, false, STRIDE, modelo0);
-                glVertexAttribPointer(escena.aNormalLocation, NORMAL_COMPONENT_COUNT, GL_FLOAT, false, STRIDE, modelo0+3);
 
+                glBindBuffer(GL_ARRAY_BUFFER, bufferCiudad);
+                glVertexAttribPointer(escena.aPositionLocation, POSITION_COMPONENT_COUNT, GL_FLOAT, false, STRIDE, 0);
+                glVertexAttribPointer(escena.aNormalLocation, NORMAL_COMPONENT_COUNT, GL_FLOAT, false, STRIDE,
+                                      reinterpret_cast<const void*>(POSITION_COMPONENT_COUNT * sizeof(float)));
                 glDrawArrays(GL_TRIANGLES, 0, num_vertices0);
+                glBindBuffer(GL_ARRAY_BUFFER, 0);
             }
             break;
         }
 
-         // case CARRETERA_ID:
         case COCHE_ID: {
             if (escena.show_car) {
                 glUniform4fv(escena.uColorLocation, 1, (const GLfloat *) colores[0]);
@@ -329,7 +394,6 @@ void __fastcall TPrimitiva::Render(int seleccion, bool reflejo)
 TEscena::TEscena() {
 
     seleccion = 1;
-    num_objects = 0;
     num_cars = 0;
 
     show_car = 1;
@@ -447,8 +511,7 @@ void __fastcall TEscena::AddCar(TPrimitiva *car)
 
 void __fastcall TEscena::AddObject(TPrimitiva *object)
 {
-    objects[num_objects] = object;
-    num_objects++;
+    objects.push_back(object);
 }
 
 /******************** TPrimitiva *TEscena::GetCar(int id) ********************/
@@ -482,7 +545,7 @@ void __fastcall TEscena::RenderCars(bool reflejo) {
 
 void __fastcall TEscena::RenderObjects(bool reflejo) {
 
-    for (int i=0; i<num_objects; i++)
+    for (size_t i = 0; i < objects.size(); ++i)
     {
         objects[i]->Render(seleccion, reflejo);
     }
@@ -503,6 +566,7 @@ void __fastcall TEscena::Render()
     rotateMatrix    = glm::make_mat4(view_rotate);
     viewMatrix      = glm::translate(viewMatrix,glm::vec3(view_position[0], view_position[1], view_position[2]));
     viewMatrix      = viewMatrix*rotateMatrix;
+    viewMatrix      = glm::rotate(viewMatrix, glm::radians(42.0f), glm::vec3(1, 0, 0));
     viewMatrix      = glm::scale(viewMatrix,glm::vec3(scale/100.0, scale/100.0, scale/100.0));
 
     glUniform1i(uLuz0Location, gui.light0_enabled);
@@ -525,58 +589,40 @@ void __fastcall TEscena::Pick3D(int mouse_x, int mouse_y)
 // Crea todo el escenario
 void __fastcall TEscena::CrearEscenario()
 {
-    TPrimitiva *road1 = new TPrimitiva(CARRETERA_ID, CARRETERA_ID);
-    TPrimitiva *road2 = new TPrimitiva(CARRETERA_ID, CARRETERA_ID);
+    // La malla de carretera cubre un cuadrante de la ciudad.
+    for (int z = -1; z <= 1; z += 2) {
+        for (int x = -1; x <= 1; x += 2) {
+            AddObject(CrearObjetoCiudad(CALLES_ID, x * pasoManzana, 0, z * pasoManzana));
+        }
+    }
+
+    for (int fila = -1; fila <= 1; ++fila) {
+        for (int columna = -1; columna <= 1; ++columna) {
+            const float x = columna * pasoManzana;
+            const float z = fila * pasoManzana;
+            const int tipo = fila == 0 && columna == 0 ? PARQUE_ID : PISO_ID;
+            AddObject(CrearObjetoCiudad(tipo, x, 0, z));
+            for (size_t i = 0; i < sizeof(mobiliario) / sizeof(mobiliario[0]); ++i) {
+                const PosicionMobiliario &objeto = mobiliario[i];
+                const float y = objeto.tipo == FAROLA_ID ? superficieCiudad : 0.0f;
+                AddObject(CrearObjetoCiudad(objeto.tipo, x + objeto.x, y, z + objeto.z, objeto.giro));
+            }
+        }
+    }
+    AddObject(CrearObjetoCiudad(FUENTE_ID, 0, 0, 0));
+
     TPrimitiva *car1 = new TPrimitiva(1, COCHE_ID);
+    car1->tx = -19.5f;
+    car1->ty = superficieCiudad;
+
     TPrimitiva *car2 = new TPrimitiva(2, COCHE_ID);
-    TPrimitiva *edificio1 = new TPrimitiva(EDIFICIO_ID, EDIFICIO_ID);
-    TPrimitiva *edificio2 = new TPrimitiva(EDIFICIO_ID, EDIFICIO_ID);
-
-    TPrimitiva *papelera1 = new TPrimitiva(PAPELERA_ID,PAPELERA_ID);
-
-    TPrimitiva *palmera1 = new TPrimitiva(PALMERA_ID,PALMERA_ID);
-    TPrimitiva *piso1 = new TPrimitiva(PISO_ID, PISO_ID);
-
-
-
-    road2->tx = 0;
-    road2->tz = 16;
-
     car2->colores[0][0] = 0.1;
     car2->colores[0][1] = 0.4;
     car2->colores[0][2] = 0.9;
     car2->colores[0][3] = 1.0;
-    car2->tx = 2;
+    car2->tx = -15.5f;
+    car2->ty = superficieCiudad;
     car2->tz = 3;
-
-    papelera1-> tx = 0;
-    papelera1-> tz = 3;
-
-    palmera1-> tx = 0;
-    palmera1-> tz = 3;
-
-    // Centrar el piso en X y Z y alinear su base con Y = 0.
-    piso1->tx = 69.99f;
-    piso1->ty = 3.2728481f;
-    piso1->tz = -35.0f;
-
-
-    edificio1->colores[0][1]=0.8;
-
-    edificio2->tx=27;
-    edificio2->ry=180;
-    edificio2->sx=2.0;
-    edificio2->colores[0][2]=0.8;
-
-    // Añadir objetos
-    AddObject(road1);
-    AddObject(road2);
-    AddObject(edificio1);
-    AddObject(edificio2);
-    AddObject(papelera1);
-    AddObject(palmera1);
-    AddObject(piso1);
-    // Añadir coches
     AddCar(car1);
     AddCar(car2);
 }
