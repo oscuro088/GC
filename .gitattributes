@@ -1,0 +1,2 @@
+Modelos/definitivo.3ds filter=lfs diff=lfs merge=lfs -text
+Modelos/definitivo.zip filter=lfs diff=lfs merge=lfs -text
