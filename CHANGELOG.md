@@ -4,6 +4,10 @@ Este archivo recoge los cambios realizados con Codex. Añade cada cambio al hist
 
 ## 2026-12-14
 
+### Guía del código
+
+- Se añadió `GUIA_CODIGO.txt` con los archivos, líneas y funciones de los apartados 1.1 a 1.17. Las referencias corresponden al código de `a557d0f` e indican qué queda pendiente.
+
 ### Sombreado (apartado 1.16)
 
 - Se añadió «Propiedades → Sombreado» con los modos Plano, Gouraud y Phong. Gouraud conserva el aspecto inicial de la escena.
