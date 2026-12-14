@@ -2,6 +2,17 @@
 
 Este archivo recoge los cambios realizados con Codex. Añade cada cambio al historial en el mismo commit que lo incorpora, con la fecha y un resumen breve.
 
+## 2026-12-14
+
+### Cámaras y proyecciones (apartados 1.3 y 1.5)
+
+- Se añadieron las cámaras libre, aérea y de seguimiento en el panel «Camara y proyeccion». Las dos últimas toman como referencia el coche seleccionado.
+- Las flechas izquierda y derecha giran el coche para probar el seguimiento. Las flechas arriba y abajo lo desplazan según su orientación. La carrocería y las ruedas comparten el giro.
+- «Vista libre» permite elegir las doce vistas del enunciado. Se añadieron los ajustes de la oblicua general y un cubo de referencia con aristas de colores para cada eje global.
+- Se adaptó el desplazamiento del ratón a las proyecciones ortográficas. Si el área de dibujo queda sin ancho o alto, se conserva la última proporción válida para evitar el fallo de GLM.
+- Se limitó la declaración de precisión del shader de fragmentos a OpenGL ES para que también compile en OpenGL de escritorio con Mesa.
+- Se añadió la [checklist de la práctica](CHECKLIST.md) con los requisitos pendientes y una guía de comprobación.
+
 ## 2026-11-30
 
 ### Control de la cámara con el ratón (apartado 1.6)

@@ -57,6 +57,15 @@
 #define RESET_ID             400
 
 #define SEL_ID               500
+#define CAMARA_ID            501
+#define VISTA_ID             502
+
+enum Camara { LIBRE, AEREA, SEGUIMIENTO };
+enum Vista {
+    FRONTAL, ANGULAR_HORIZONTAL, ANGULAR_ELEVADA,
+    PLANTA, ALZADO, PERFIL, ISOMETRICA, DIMETRICA, TRIMETRICA,
+    CABALLERA, CABINET, OBLICUA_GENERAL
+};
 
 // Datos del formato 3DS (x, y, z, A, B, C, u, v)
 #define POSITION_COMPONENT_COUNT    3
@@ -75,6 +84,7 @@
 #define U_VMATRIX               "u_VMatrix"
 #define U_COLOR                 "u_Color"
 #define U_LUZ0                  "u_Luz0"
+#define U_REFERENCIA            "u_Referencia"
 
 //************************************************************** Clase TPrimtiva
 
@@ -98,6 +108,7 @@ public: // Atributos de la clase
 
 public: // Métodos
  		TPrimitiva(int DL, int tipo);
+        glm::mat4 MatrizCoche() const;
         void __fastcall Render(int seleccion, bool reflejo=false);
 };
 
@@ -120,6 +131,7 @@ public: // Atributos de la clase
 		int uVMatrixLocation;
 		int uColorLocation;
 		int uLuz0Location;
+        int uReferenciaLocation;
 
 		glm::mat4 projectionMatrix; // Almacena la matriz de proyección
         glm::mat4 viewMatrix;       // Almacena la matriz de la vista (cámara)
@@ -154,6 +166,8 @@ public: // Atributos de la clase
         int     show_wheels;
         int     show_road;
 
+        int     camara, vista, mostrarReferencia;
+        float   anguloOblicua, reduccionOblicua;
         GLfloat view_position[3];
         GLfloat view_rotate[16];
         float   scale;
@@ -163,6 +177,8 @@ public: // Métodos
 		TEscena();
 
         void __fastcall InitGL();
+        void ActualizarCamara();
+        void RenderReferencia();
 		void __fastcall Render();
 		void __fastcall RenderCars(bool reflejo=false);
 		void __fastcall RenderObjects(bool reflejo=false);
@@ -198,6 +214,7 @@ public:
         GLUI            *glui, *glui2;
         GLUI_Spinner    *light0_spinner;
         GLUI_Spinner    *light1_spinner;
+        GLUI_Spinner    *angulo, *reduccion;
         GLUI_RadioGroup *radio;
         GLUI_Panel      *obj_panel;
         GLUI_Rotation   *view_rot;
@@ -212,6 +229,7 @@ public:
         void __fastcall Mouse(int button, int button_state, int x, int y );
 
 private:
+        void ActualizarControlesVista();
         int botonVista;
         int modificadoresVista;
         bool movioVista;

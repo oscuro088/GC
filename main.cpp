@@ -81,7 +81,7 @@
 ****************************************************************************************************/
 
 #include "Objects.h"
-#include <GL\glui.h>
+#include <GL/glui.h>
 
 /**************************************** myGlutKeyboard() **********/
 
@@ -106,17 +106,27 @@ static void SpecialKey(int key, int x, int y)
 {
     TPrimitiva *car = escena.GetCar(escena.seleccion);
 
-    // Comprobar que el puntero car no sea NULL
+    if (!car)
+        return;
+
     switch (key)
     {
-        case GLUT_KEY_UP:   // El coche avanza
-            car->rr+=8;
-            car->tz += 0.05;
+        case GLUT_KEY_LEFT:
+            car->ry += 3.0f;
             break;
-        case GLUT_KEY_DOWN:   // El coche retrocede
-            car->rr-=8;
-            car->tz -= 0.05;
+        case GLUT_KEY_RIGHT:
+            car->ry -= 3.0f;
             break;
+        case GLUT_KEY_UP:
+        case GLUT_KEY_DOWN: {
+            // El eje +Z local apunta hacia el morro del Ford.
+            const glm::vec3 frente(car->MatrizCoche()[2]);
+            const float sentido = key == GLUT_KEY_UP ? 1.0f : -1.0f;
+            car->tx += sentido * 0.05f * frente.x;
+            car->tz += sentido * 0.05f * frente.z;
+            car->rr += sentido * 8.0f;
+            break;
+        }
     }
 
     glutPostRedisplay();

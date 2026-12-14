@@ -1,0 +1,48 @@
+# CarGL · Checklist de la práctica 2
+
+**4 de 16 apartados obligatorios completos.** Las casillas se marcan cuando se pueden demostrar todos los requisitos del apartado. «Parcial» indica qué funciona y qué falta. La numeración sigue el [enunciado de la práctica](GC___Práctica_2__Programación_con_OpenGL__CarGL.pdf).
+
+## Escena, vehículos y cámaras
+
+- [x] **1.1 · Carga y posicionamiento de modelos.** La ciudad usa ocho modelos 3DS con instancias, posiciones, giros y escalas. Se puede comprobar la distribución de las nueve manzanas en planta.
+- [ ] **1.2 · Vehículo propio, desplazamiento y giro.** Parcial. El Ford de ejemplo avanza, retrocede y gira. Las ruedas ruedan y heredan el giro de la carrocería una sola vez. Faltan el vehículo propio, la orientación de las ruedas directrices y la personalización del color.
+- [x] **1.3 · Cámaras.** Libre, aérea y de seguimiento. Las dos últimas siguen al coche seleccionado. La vista cenital usa un vector vertical de pantalla perpendicular a la mirada.
+- [ ] **1.4 · Selección 3D.** Solo se puede elegir el coche desde el panel. Faltan los identificadores en el stencil, el clic ajustado al área de dibujo, el marcador y la sincronización con el panel.
+- [x] **1.5 · Proyecciones y vistas.** Doce vistas globales, ángulo y reducción editables en la oblicua general y cubo de referencia XYZ. La orientación y la proyección se aplican sin cambiar los modelos.
+- [x] **1.6 · Control con el ratón.** La cámara libre permite rotar, desplazar y escalar la vista, incluidos los gestos con Ctrl para el eje Z.
+
+## Visibilidad
+
+- [ ] **1.7 · Descarte de caras posteriores.** La casilla «Culling» existe. Falta aplicar su estado al dibujar.
+- [ ] **1.8 · Caras frontales.** Falta elegir entre sentido horario (CW) y antihorario (CCW) y comprobar el efecto con el descarte activo.
+- [ ] **1.9 · Modos de visualización.** Solo se dibuja en sólido. Falta activar el modo alámbrico y añadir el modo de puntos.
+- [ ] **1.10 · Prueba de profundidad.** Se activa al iniciar. Falta conectarla a la casilla «Z Buffer» y comprobarla en todos los modos de dibujo.
+
+## Iluminación, materiales y texturas
+
+- [ ] **1.11 · Iluminación especular.** Falta calcular el brillo según la normal y las direcciones de la luz y del observador.
+- [ ] **1.12 · Iluminación ambiental.** El shader usa un valor fijo de 0,15. Falta regularlo desde el panel.
+- [ ] **1.13 · Fuentes de luz.** Hay controles para dos luces y el shader usa una posición fija. Faltan tres luces puntuales con posición e intensidad ajustables que afecten a la imagen.
+- [ ] **1.14 · Materiales.** Los objetos tienen colores distintos. Faltan tres materiales con propiedades de reflexión diferenciadas.
+- [ ] **1.15 · Texturas de color.** El cargador 3DS lee coordenadas UV. Falta comprobar los mapas UV de los modelos, cargar las imágenes y aplicar las texturas en los shaders.
+- [ ] **1.16 · Sombreado.** La iluminación actual se calcula por vértice y se interpola (Gouraud). Faltan el sombreado plano por cara, Phong por fragmento y el selector de los tres modos.
+
+## Ampliaciones opcionales
+
+- [ ] **1.17 · Ampliaciones.** Sin ampliaciones verificadas. Este apartado queda fuera del recuento obligatorio.
+
+## Cómo demostrar las cámaras y las vistas
+
+1. En «Seleccion», elige «COCHE 1» o «COCHE 2». En «Camara y proyeccion», alterna entre «Aerea» y «Seguimiento». Usa ↑ y ↓ para avanzar y retroceder, y ← y → para girar. Cambia de coche mientras lo sigues.
+2. Elige «NINGUNO» para volver a la cámara libre. Si activas una cámara de vehículo sin selección, se selecciona el primer coche.
+3. En «Vista libre», recorre las doce vistas. Elegir una vista activa la cámara libre y elimina los ajustes manuales anteriores. «Resetear Posicion» recupera la orientación de la vista elegida.
+4. Activa «Cubo de referencia XYZ». Las aristas rojas siguen X, las verdes Y y las azules Z. Compara los grupos de aristas que convergen en las perspectivas frontal, angular horizontal y angular elevada.
+5. Compara planta, alzado y perfil. Luego compara las longitudes proyectadas de las aristas en isométrica, dimétrica y trimétrica. En la primera coinciden las tres, en la segunda coinciden dos y en la tercera las tres son distintas.
+6. Compara caballera y Cabinet. Ambas usan 45° y la profundidad se representa a escala 1 y 0,5, respectivamente. En «Oblicua general», cambia «Angulo (grados)» y «Reduccion» para comprobar los dos efectos.
+7. Con «Permitir Movimiento» activo, arrastra con el botón izquierdo para girar, con Mayús y el izquierdo para desplazar y con el derecho para escalar. Mantén Ctrl al empezar cada gesto para actuar sobre Z.
+
+## Entrega y revisión
+
+- [ ] Compilar en Windows con Code::Blocks y comprobar que el ejecutable entregado corresponde al código final y encuentra los modelos y shaders.
+- [ ] Preparar el informe breve en PDF y entregar en Moodle el código, el ejecutable y el informe.
+- [ ] Demostrar y explicar los apartados en la revisión presencial. El enunciado fija la entrega en la semana del 14 al 18 de diciembre.

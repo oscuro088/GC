@@ -37,7 +37,7 @@ GLfloat mat_shininess_c[1] = { 100.0f };
 
 // Matriz de 4x4 = (I)
 float view_rotate_c[16] = { 1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1 };
-float view_position_c[3] = { 0.0, 8.0, -190.0 };
+float view_position_c[3] = { 0.0f, 0.0f, 0.0f }; // Desplazamiento respecto a la vista elegida
 
 float coloresc_c[2][4] = { {0.8, 0.5, 0.0, 1.0}, {0.5, 0.5, 0.5, 1.0}}; // Color del coche
 float coloresr_c[2][4] = { {0.3, 0.3, 0.3, 1.0}, {1.0, 1.0, 1.0, 1.0}}; // Color de la carretera
@@ -51,6 +51,29 @@ namespace {
 const float baseCiudad = -3.2728481f;
 const float superficieCiudad = -3.0973783f - baseCiudad;
 const float pasoManzana = 34.995308f;
+const float distanciaEjes = 4.24f;
+
+// Dirección desde el centro hacia el observador en coordenadas globales.
+// El orden coincide con el enum Vista y con el desplegable de GLUI.
+struct VistaGlobal {
+    const char *nombre;
+    glm::vec3 desde;
+};
+
+const VistaGlobal vistas[] = {
+    {"Frontal (1 PF)",           glm::vec3(0, 0, 1)},
+    {"Angular horiz. (2 PF)",    glm::vec3(1, 0, 1.5f)},
+    {"Angular elevada (3 PF)",   glm::vec3(1, 1.2f, 1.4f)},
+    {"Planta",                   glm::vec3(0, 1, 0)},
+    {"Alzado",                   glm::vec3(0, 0, 1)},
+    {"Perfil",                   glm::vec3(1, 0, 0)},
+    {"Isometrica",               glm::vec3(1, 1, 1)},
+    {"Dimetrica",                glm::vec3(1, 0.5f, 1)},
+    {"Trimetrica",               glm::vec3(1, 1.5f, 2.5f)},
+    {"Caballera",                glm::vec3(0, 0, 1)},
+    {"Cabinet",                  glm::vec3(0, 0, 1)},
+    {"Oblicua general",          glm::vec3(0, 0, 1)}
+};
 
 struct ModeloCiudad {
     int tipo;
@@ -220,6 +243,16 @@ TPrimitiva::TPrimitiva(int DL, int t)
 	} // switch
 }
 
+// La carrocería, las ruedas y la cámara comparten la misma pose del coche.
+glm::mat4 TPrimitiva::MatrizCoche() const
+{
+    // El origen del modelo está en el eje delantero. Girar entre ambos ejes.
+    const glm::vec3 centro(0, 0, -distanciaEjes / 2);
+    glm::mat4 modelo = glm::translate(glm::mat4(1.0f), glm::vec3(tx, ty, tz) + centro);
+    modelo = glm::rotate(modelo, glm::radians(ry), glm::vec3(0, 1, 0));
+    return glm::translate(modelo, -centro);
+}
+
 void __fastcall TPrimitiva::Render(int seleccion, bool reflejo)
 {
     glm::mat4   modelMatrix;
@@ -305,17 +338,14 @@ void __fastcall TPrimitiva::Render(int seleccion, bool reflejo)
         }
 
         case COCHE_ID: {
+            const glm::mat4 coche = MatrizCoche();
             if (escena.show_car) {
                 glUniform4fv(escena.uColorLocation, 1, (const GLfloat *) colores[0]);
                 // Asociamos los vértices y sus normales
                 glVertexAttribPointer(escena.aPositionLocation, POSITION_COMPONENT_COUNT, GL_FLOAT, false, STRIDE, modelo0);
                 glVertexAttribPointer(escena.aNormalLocation, NORMAL_COMPONENT_COUNT, GL_FLOAT, false, STRIDE, modelo0+3);
 
-                // Cálculo de la matriz modelo
-                modelMatrix     = glm::mat4(1.0f); // matriz identidad
-                modelMatrix     = glm::translate(modelMatrix,glm::vec3(tx, ty, tz));
-
-                modelViewMatrix = escena.viewMatrix * modelMatrix;
+                modelViewMatrix = escena.viewMatrix * coche;
 
                 // Envía nuestra ModelView al Vertex Shader
                 glUniformMatrix4fv(escena.uMVMatrixLocation, 1, GL_FALSE, &modelViewMatrix[0][0]);
@@ -331,58 +361,18 @@ void __fastcall TPrimitiva::Render(int seleccion, bool reflejo)
                 glVertexAttribPointer(escena.aPositionLocation, POSITION_COMPONENT_COUNT, GL_FLOAT, false, STRIDE, modelo1);
                 glVertexAttribPointer(escena.aNormalLocation, NORMAL_COMPONENT_COUNT, GL_FLOAT, false, STRIDE, modelo1+3);
 
-                // RUEDA Delantera Izquierda : Cálculo de la matriz modelo
-                modelMatrix     = glm::mat4(1.0f); // matriz identidad
+                for (int eje = 0; eje < 2; ++eje) {
+                    for (int lado = -1; lado <= 1; lado += 2) {
+                        modelMatrix = glm::translate(coche, glm::vec3(lado * 0.95f, 0.45f, -eje * distanciaEjes));
+                        modelMatrix = glm::rotate(modelMatrix, glm::radians(rr), glm::vec3(1, 0, 0));
+                        if (lado > 0)
+                            modelMatrix = glm::rotate(modelMatrix, glm::radians(180.0f), glm::vec3(0, 0, 1));
 
-                modelMatrix     = glm::translate(modelMatrix, glm::vec3(tx+0.95, ty+0.45, tz));
-                modelMatrix     = glm::rotate(modelMatrix, (float) glm::radians(rr), glm::vec3(1,0,0));      // en radianes
-                modelMatrix     = glm::rotate(modelMatrix, (float) glm::radians(180.0), glm::vec3(0,0,1));   // en radianes
-
-                modelViewMatrix = escena.viewMatrix * modelMatrix;
-
-                // Envia nuestra ModelView al Vertex Shader
-                glUniformMatrix4fv(escena.uMVMatrixLocation, 1, GL_FALSE, &modelViewMatrix[0][0]);
-
-                glDrawArrays(GL_TRIANGLES, 0, num_vertices1);
-
-                // RUEDA Trasera Derecha : Cálculo de la matriz modelo
-                modelMatrix     = glm::mat4(1.0f); // matriz identidad
-                modelMatrix     = glm::translate(modelMatrix, glm::vec3(tx-0.95, ty+0.45, tz));
-                modelMatrix     = glm::rotate(modelMatrix, (float) glm::radians(rr), glm::vec3(1,0,0));
-
-                modelViewMatrix = escena.viewMatrix * modelMatrix;
-
-                // Envia nuestra ModelView al Vertex Shader
-                glUniformMatrix4fv(escena.uMVMatrixLocation, 1, GL_FALSE, &modelViewMatrix[0][0]);
-
-                glDrawArrays(GL_TRIANGLES, 0, num_vertices1);
-
-                // RUEDA Delantera Izquierda : Cálculo de la matriz modelo
-                modelMatrix     = glm::mat4(1.0f); // matriz identidad
-
-                modelMatrix     = glm::translate(modelMatrix, glm::vec3(tx+0.95, ty+0.45, tz-4.24));
-                modelMatrix     = glm::rotate(modelMatrix, (float) glm::radians(rr), glm::vec3(1,0,0));      // en radianes
-                modelMatrix     = glm::rotate(modelMatrix, (float) glm::radians(180.0), glm::vec3(0,0,1));   // en radianes
-
-                modelViewMatrix = escena.viewMatrix * modelMatrix;
-
-                // Envia nuestra ModelView al Vertex Shader
-                glUniformMatrix4fv(escena.uMVMatrixLocation, 1, GL_FALSE, &modelViewMatrix[0][0]);
-
-                glDrawArrays(GL_TRIANGLES, 0, num_vertices1);
-
-                // RUEDA Trasera Derecha : Cálculo de la matriz modelo
-                modelMatrix     = glm::mat4(1.0f); // matriz identidad
-                modelMatrix     = glm::translate(modelMatrix, glm::vec3(tx-0.95, ty+0.45, tz-4.24));
-                modelMatrix     = glm::rotate(modelMatrix, (float) glm::radians(rr), glm::vec3(1,0,0));
-
-                modelViewMatrix = escena.viewMatrix * modelMatrix;
-
-                // Envia nuestra ModelView al Vertex Shader
-                glUniformMatrix4fv(escena.uMVMatrixLocation, 1, GL_FALSE, &modelViewMatrix[0][0]);
-
-                glDrawArrays(GL_TRIANGLES, 0, num_vertices1);
-
+                        modelViewMatrix = escena.viewMatrix * modelMatrix;
+                        glUniformMatrix4fv(escena.uMVMatrixLocation, 1, GL_FALSE, glm::value_ptr(modelViewMatrix));
+                        glDrawArrays(GL_TRIANGLES, 0, num_vertices1);
+                    }
+                }
             }
             break;
         } // case COCHE_ID:
@@ -406,6 +396,11 @@ TEscena::TEscena() {
     z_buffer = 1;
     culling = 0;
 
+    camara = LIBRE;
+    vista = ANGULAR_ELEVADA;
+    mostrarReferencia = 0;
+    anguloOblicua = 30.0f;
+    reduccionOblicua = 0.65f;
     scale = 100.0;
     view_scale_z = 1.0f;
     xy_aspect = 1;
@@ -477,6 +472,7 @@ void __fastcall TEscena::InitGL()
     uVMatrixLocation=shaderProgram->uniform(U_VMATRIX);
     uColorLocation=shaderProgram->uniform(U_COLOR);
     uLuz0Location=shaderProgram->uniform(U_LUZ0);
+    uReferenciaLocation=shaderProgram->uniform(U_REFERENCIA);
 
     /*
     std::cout << "a_Position Location: " << aPositionLocation << std::endl;
@@ -493,11 +489,11 @@ void __fastcall TEscena::InitGL()
     glEnableVertexAttribArray(aPositionLocation);
     glEnableVertexAttribArray(aNormalLocation);
 
-    // Estableciendo la matriz de proyección perspectiva
-    GLUI_Master.get_viewport_area( &tx, &ty, &tw, &th );
-    xy_aspect = (float)tw / (float)th;
-    projectionMatrix = glm::perspective(45.0f, xy_aspect, 0.1f, 1000.0f);
-    glUniformMatrix4fv(uProjectionMatrixLocation, 1, GL_FALSE, glm::value_ptr(projectionMatrix));
+    // Antes de crear las subventanas, GLUI puede devolver un área vacía.
+    GLUI_Master.get_viewport_area(&tx, &ty, &tw, &th);
+    if (tw > 0 && th > 0)
+        xy_aspect = static_cast<float>(tw) / th;
+    ActualizarCamara();
 }
 
 
@@ -553,33 +549,114 @@ void __fastcall TEscena::RenderObjects(bool reflejo) {
     }
 }
 
+// Las cámaras del vehículo usan su posición actual. Las vistas libres se
+// orientan siempre con los ejes globales, independientemente de la selección.
+void TEscena::ActualizarCamara()
+{
+    const glm::vec3 vertical(0, 1, 0);
+    const glm::vec3 norte(0, 0, -1); // Up no paralelo a la mirada cenital.
+    const TPrimitiva *car = GetCar(seleccion);
+    if (camara != LIBRE && car) {
+        const glm::mat4 coche = car->MatrizCoche();
+        const glm::vec3 centro(coche * glm::vec4(0, 1, -distanciaEjes / 2, 1));
+        const glm::vec3 frente(coche[2]);
+        if (camara == AEREA)
+            viewMatrix = glm::lookAt(centro + 22.0f * vertical, centro, norte);
+        else
+            viewMatrix = glm::lookAt(centro - 9.0f * frente + 4.0f * vertical, centro + frente, vertical);
+
+        // En seguimiento, recortar antes del parachoques trasero para evitar
+        // que una fachada próxima a la cámara tape el coche al girar.
+        const float cercano = camara == SEGUIMIENTO ? 5.8f : 0.1f;
+        projectionMatrix = glm::perspective(glm::radians(50.0f), xy_aspect, cercano, 1000.0f);
+        return;
+    }
+
+    glm::vec3 desplazamiento = glm::make_vec3(view_position);
+    if (vista <= ANGULAR_ELEVADA) {
+        desplazamiento.z -= 190.0f * glm::max(1.0f, 1.15f / xy_aspect);
+        projectionMatrix = glm::perspective(glm::radians(45.0f), xy_aspect, 0.1f, 1000.0f);
+    } else {
+        // Ajustar el encuadre a las tres manzanas por lado y al área útil de GLUI.
+        float semialto = glm::max(58.0f, 78.0f / xy_aspect);
+        glm::mat4 cizalla(1.0f);
+        if (vista >= CABALLERA) {
+            const float angulo = glm::radians(vista == OBLICUA_GENERAL ? anguloOblicua : 45.0f);
+            const float k = vista == OBLICUA_GENERAL ? reduccionOblicua : (vista == CABINET ? 0.5f : 1.0f);
+            // En GLM el primer índice es la columna. La profundidad -Z
+            // se proyecta en el plano XY sin alterar la coordenada de profundidad.
+            cizalla[2][0] = -k * std::cos(angulo);
+            cizalla[2][1] = -k * std::sin(angulo);
+            // Mantener la misma escala XY al comparar reducciones y ángulos.
+            semialto = glm::max(62.0f, 106.0f / xy_aspect);
+        }
+        const float semiancho = semialto * xy_aspect;
+        projectionMatrix = glm::ortho(-semiancho, semiancho, -semialto, semialto, -1000.0f, 1000.0f) * cizalla;
+    }
+
+    // Los controles manuales se aplican sobre la orientación de referencia.
+    const glm::vec3 up = vista == PLANTA ? norte : vertical;
+    viewMatrix = glm::translate(glm::mat4(1.0f), desplazamiento);
+    viewMatrix = glm::scale(viewMatrix, glm::vec3(1, 1, view_scale_z));
+    viewMatrix *= glm::make_mat4(view_rotate);
+    viewMatrix *= glm::lookAt(glm::vec3(0), -vistas[vista].desde, up);
+    viewMatrix = glm::scale(viewMatrix, glm::vec3(scale / 100.0f));
+    viewMatrix = glm::translate(viewMatrix, glm::vec3(0, -5, 0));
+}
+
+void TEscena::RenderReferencia()
+{
+    // Cuatro aristas por eje global, agrupadas en X (rojo), Y (verde) y Z (azul).
+    static const GLfloat vertices[][3] = {
+        {-16,0,-16}, {16,0,-16}, {-16,32,-16}, {16,32,-16},
+        {-16,0, 16}, {16,0, 16}, {-16,32, 16}, {16,32, 16},
+        {-16,0,-16}, {-16,32,-16}, {16,0,-16}, {16,32,-16},
+        {-16,0, 16}, {-16,32, 16}, {16,0, 16}, {16,32, 16},
+        {-16,0,-16}, {-16,0,16}, {16,0,-16}, {16,0,16},
+        {-16,32,-16}, {-16,32,16}, {16,32,-16}, {16,32,16}
+    };
+    static const GLfloat colores[][4] = {
+        {1, 0.12f, 0.1f, 1}, {0.1f, 1, 0.1f, 1}, {0.1f, 0.15f, 1, 1}
+    };
+
+    // Superponer incluso las aristas ocultas para comprobar los puntos de fuga.
+    const GLboolean profundidad = glIsEnabled(GL_DEPTH_TEST);
+    glDisable(GL_DEPTH_TEST);
+    glUniform1i(uReferenciaLocation, 1);
+    glUniformMatrix4fv(uMVMatrixLocation, 1, GL_FALSE, glm::value_ptr(viewMatrix));
+    glVertexAttribPointer(aPositionLocation, 3, GL_FLOAT, GL_FALSE, 0, vertices);
+    glDisableVertexAttribArray(aNormalLocation);
+    glLineWidth(2.0f);
+    for (int eje = 0; eje < 3; ++eje) {
+        glUniform4fv(uColorLocation, 1, colores[eje]);
+        glDrawArrays(GL_LINES, 8 * eje, 8);
+    }
+    glLineWidth(1.0f);
+    glEnableVertexAttribArray(aNormalLocation);
+    glUniform1i(uReferenciaLocation, 0);
+    if (profundidad)
+        glEnable(GL_DEPTH_TEST);
+}
+
 /***************************************** TEscena::Render() *****************/
 
 void __fastcall TEscena::Render()
 {
-    glm::mat4 rotateMatrix;
-
     glClearColor(0.0, 0.7, 0.9, 1.0);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    //glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
-    // Cálculo de la vista (cámara)
-    viewMatrix      = glm::mat4(1.0f);
-    rotateMatrix    = glm::make_mat4(view_rotate);
-    viewMatrix      = glm::translate(viewMatrix,glm::vec3(view_position[0], view_position[1], view_position[2]));
-    viewMatrix      = glm::scale(viewMatrix, glm::vec3(1.0f, 1.0f, view_scale_z));
-    viewMatrix      = viewMatrix*rotateMatrix;
-    viewMatrix      = glm::rotate(viewMatrix, glm::radians(42.0f), glm::vec3(1, 0, 0));
-    viewMatrix      = glm::scale(viewMatrix,glm::vec3(scale/100.0, scale/100.0, scale/100.0));
-
+    ActualizarCamara();
+    glUniformMatrix4fv(uProjectionMatrixLocation, 1, GL_FALSE, glm::value_ptr(projectionMatrix));
     glUniform1i(uLuz0Location, gui.light0_enabled);
-    glUniformMatrix4fv(uVMatrixLocation, 1, GL_FALSE, glm::value_ptr(viewMatrix)); // Para la luz matrix view pero sin escalado!
+    glUniformMatrix4fv(uVMatrixLocation, 1, GL_FALSE, glm::value_ptr(viewMatrix));
 
     // Dibujar carretera y objetos
     RenderObjects(seleccion);
 
     // Dibujar coches
     RenderCars(seleccion);
+    if (mostrarReferencia)
+        RenderReferencia();
 
     glutSwapBuffers();
 }
@@ -673,9 +750,24 @@ void __fastcall TGui::Init(int main_window) {
     glui->add_radiobutton_to_group(radioGroup, "COCHE 1");
     glui->add_radiobutton_to_group(radioGroup, "COCHE 2");
 
+    GLUI_Panel *panelVista = new GLUI_Panel(glui, "Camara y proyeccion");
+    GLUI_Listbox *camara = new GLUI_Listbox(panelVista, "Camara", &escena.camara, CAMARA_ID, controlCallback);
+    camara->add_item(LIBRE, "Libre");
+    camara->add_item(AEREA, "Aerea");
+    camara->add_item(SEGUIMIENTO, "Seguimiento");
 
-    // Añade una separación
-    new GLUI_StaticText( glui, "" );
+    const int inicial = escena.vista;
+    GLUI_Listbox *vista = new GLUI_Listbox(panelVista, "Vista libre", &escena.vista, VISTA_ID, controlCallback);
+    for (int i = 0; i <= OBLICUA_GENERAL; ++i)
+        vista->add_item(i, vistas[i].nombre);
+    vista->set_int_val(inicial);
+
+    angulo = new GLUI_Spinner(panelVista, "Angulo (grados)", &escena.anguloOblicua);
+    angulo->set_float_limits(0.0f, 360.0f);
+    reduccion = new GLUI_Spinner(panelVista, "Reduccion", &escena.reduccionOblicua);
+    reduccion->set_float_limits(0.0f, 1.0f);
+    new GLUI_Checkbox(panelVista, "Cubo de referencia XYZ", &escena.mostrarReferencia);
+    ActualizarControlesVista();
 
     obj_panel = new GLUI_Rollout(glui, "Propiedades", true );
 
@@ -691,7 +783,7 @@ void __fastcall TGui::Init(int main_window) {
     // Añade una separación
     new GLUI_StaticText( glui, "" );
 
-    GLUI_Rollout *roll_lights = new GLUI_Rollout(glui, "Luces", true );
+    GLUI_Rollout *roll_lights = new GLUI_Rollout(glui, "Luces", false );
 
     GLUI_Panel *light0 = new GLUI_Panel( roll_lights, "Luz 1" );
     GLUI_Panel *light1 = new GLUI_Panel( roll_lights, "Luz 2" );
@@ -790,6 +882,17 @@ void __fastcall TGui::Init(int main_window) {
 
 }
 
+void TGui::ActualizarControlesVista()
+{
+    if (escena.camara == LIBRE && escena.vista == OBLICUA_GENERAL) {
+        angulo->enable();
+        reduccion->enable();
+    } else {
+        angulo->disable();
+        reduccion->disable();
+    }
+}
+
 /**************************************** TGui::ControlCallback() *******************/
 
 void __fastcall TGui::ControlCallback( int control )
@@ -839,19 +942,40 @@ void __fastcall TGui::ControlCallback( int control )
             glui2->disable();
             break;
         }
+        case VISTA_ID:
         case RESET_ID: {
-            memcpy(escena.view_position,view_position_c,3*sizeof(float));
+            // Recuperar la orientación global de la vista, sin arrastrar giros previos.
+            escena.camara = LIBRE;
+            memcpy(escena.view_position, view_position_c, sizeof(escena.view_position));
             view_rot->reset();
-            escena.scale = 100.0;
+            memcpy(escena.view_rotate, view_rotate_c, sizeof(escena.view_rotate));
+            escena.scale = 100.0f;
             escena.view_scale_z = 1.0f;
             botonVista = -1;
             glui2->sync_live();
+            glui->sync_live();
+            ActualizarControlesVista();
+            break;
+        }
+        case CAMARA_ID: {
+            if (escena.camara != LIBRE && !escena.GetCar(escena.seleccion)) {
+                if (escena.num_cars > 0)
+                    sel = escena.seleccion = escena.cars[0]->ID;
+                else
+                    escena.camara = LIBRE;
+            }
+            botonVista = -1;
+            glui->sync_live();
+            ActualizarControlesVista();
             break;
         }
         case SEL_ID: {
             escena.seleccion = sel;
-            //GLUI_Master.SetFocus(true);
-            glutSetWindow( glui->get_glut_window_id() );
+            if (!sel) {
+                escena.camara = LIBRE;
+                glui->sync_live();
+                ActualizarControlesVista();
+            }
             break;
         }
   } // switch
@@ -869,8 +993,7 @@ void __fastcall TGui::Idle( void )
 
   /*  GLUI_Master.sync_live_all();  -- not needed - nothing to sync in this
                                        application  */
-    if (enable_panel2)
-
+    if (enable_panel2 && escena.camara == LIBRE)
         glui2->enable();
     else
         glui2->disable();
@@ -884,15 +1007,12 @@ void __fastcall TGui::Reshape( int xx, int yy )
 {
     int x, y, ancho, alto;
     GLUI_Master.get_viewport_area( &x, &y, &ancho, &alto );
-    glViewport( x, y, ancho, alto );
+    // Al minimizar, conservar la última proporción válida hasta restaurar.
+    if (ancho <= 0 || alto <= 0)
+        return;
 
-    // !!!!! ATENCIÓN: comprobar que alto no sea 0, sino división por 0 !!!!!!
-    escena.xy_aspect = (float)ancho / (float)alto;
-    escena.projectionMatrix = glm::perspective(45.0f, escena.xy_aspect, 0.1f, 1000.0f);
-    glUniformMatrix4fv(escena.uProjectionMatrixLocation, 1, GL_FALSE, glm::value_ptr(escena.projectionMatrix));
-
-    //std::cout << "xy aspect: " << escena.xy_aspect << std::endl;
-
+    glViewport(x, y, ancho, alto);
+    escena.xy_aspect = static_cast<float>(ancho) / alto;
     glutPostRedisplay();
 }
 
@@ -912,7 +1032,7 @@ void __fastcall TGui::Motion(int x, int y)
 
     const bool primerMovimiento = !movioVista;
     movioVista = true;
-    if (!enable_panel2)
+    if (!enable_panel2 || escena.camara != LIBRE)
         return;
 
     if (primerMovimiento) {
@@ -933,7 +1053,9 @@ void __fastcall TGui::Motion(int x, int y)
         GLint viewport[4];
         glGetIntegerv(GL_VIEWPORT, viewport);
         if (viewport[3] > 0) {
-            const float distancia = glm::max(1.0f, std::fabs(escena.view_position[2]));
+            // En ortográfica la escala de pantalla no depende de la distancia.
+            const float distancia = escena.vista <= ANGULAR_ELEVADA
+                ? glm::max(1.0f, std::fabs(escena.viewMatrix[3][2])) : 1.0f;
             const float unidades = 2.0f * distancia / (viewport[3] * escena.projectionMatrix[1][1]);
             if (ejeZ) {
                 escena.view_position[2] -= dy * unidades;
