@@ -4,6 +4,12 @@ Este archivo recoge los cambios realizados con Codex. Añade cada cambio al hist
 
 ## 2026-12-14
 
+### Iluminación (apartados 1.11 a 1.13)
+
+- Se añadió el brillo especular por vértice. La atenuación usa la distancia en la escena para que el zoom no cambie la intensidad de las luces.
+- En «Luces» se puede regular «Ambiente» y ajustar el encendido, la intensidad y la posición XYZ de tres luces puntuales independientes.
+- El programa y el shader de vértices intercambian datos nuevos. Tras actualizar el proyecto, usa **Build → Rebuild** en Code::Blocks antes de ejecutarlo.
+
 ### Visibilidad (apartados 1.7 a 1.10)
 
 - En «Propiedades», «Culling» activa el descarte de caras posteriores y «Frontal» permite elegir entre CCW y CW.

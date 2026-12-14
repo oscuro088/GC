@@ -1,35 +1,47 @@
+attribute vec4 a_Position;
+attribute vec3 a_Normal;
 
-attribute vec4 a_Position;	        // in: Posición de cada vértice
-attribute vec3 a_Normal;	        // in: Normal de cada vértice
+uniform mat4 u_ProjectionMatrix;
+uniform mat4 u_MVMatrix;
+uniform mat4 u_InvVista;
+uniform vec4 u_Color;
+uniform bool u_Referencia;
+uniform float u_Ambiente;
+uniform vec4 u_Luces[3];  // XYZ en la escena e intensidad en W
 
-uniform mat4 u_ProjectionMatrix; 	// in: Matriz Projection
-uniform mat4 u_MVMatrix;	        // in: Matriz ModelView
-uniform mat4 u_VMatrix;             // in: Matriz View (cámara)
-uniform vec4 u_Color;		        // in: Color del objeto
-uniform int  u_Luz0;                // in: Indica si la luz 0 está encedida
-
-uniform bool u_Referencia;          // El cubo de referencia conserva los colores de sus ejes.
-
-varying vec4 v_Color;		        // out: Color al fragment shader
+varying vec4 v_Color;
 
 void main()
 {
-    vec4 LightPos = u_VMatrix*vec4( -100, 100, 50, 1);	// Posición de la luz [fija]
-    vec3 P = vec3(u_MVMatrix * a_Position);	            // Posición del vértice
-	vec3 N = vec3(u_MVMatrix * vec4(a_Normal, 0.0));    // Normal del vértice
+    vec4 vista = u_MVMatrix * a_Position;
+    gl_Position = u_ProjectionMatrix * vista;
+    v_Color = u_Color;
+    if (u_Referencia) return;
 
-	float d = length(LightPos.xyz - P);			        // distancia de la luz
-	vec3  L = normalize(LightPos.xyz - P);			    // Vector Luz
+    // Iluminar en coordenadas globales para que el zoom no cambie las distancias.
+    vec3 P = (u_InvVista * vista).xyz;
+    vec3 N = normalize((u_InvVista * (u_MVMatrix * vec4(a_Normal, 0.0))).xyz);
 
-	float ambient = 0.15;                               // (15% de int. ambiente)
-	float diffuse = 0.0;
+    // En proyección paralela la dirección de observación es común a toda la escena.
+    vec3 haciaOjo = -vista.xyz;
+    if (u_ProjectionMatrix[3][3] == 1.0)
+        haciaOjo = vec3(-u_ProjectionMatrix[2][0] / u_ProjectionMatrix[0][0],
+                        -u_ProjectionMatrix[2][1] / u_ProjectionMatrix[1][1], 1.0);
+    vec3 V = normalize((u_InvVista * vec4(haciaOjo, 0.0)).xyz);
 
-	if (u_Luz0>0) {                                     // Si la luz 0 está encendida se calcula la intesidad difusa de L
-        diffuse = max(dot(L, N), 0.0);		            // Cálculo de la int. difusa
-        // Cálculo de la atenuación
-        float attenuation = 80.0/(0.25+(0.01*d)+(0.003*d*d));
-        diffuse = diffuse*attenuation;
-	}
-	v_Color = u_Referencia ? u_Color : u_Color * (ambient + diffuse);
-	gl_Position = u_ProjectionMatrix * vec4(P, 1.0);
+    vec3 color = u_Color.rgb * u_Ambiente;
+    for (int i = 0; i < 3; ++i) {
+        vec3 luz = u_Luces[i].xyz - P;
+        float d2 = dot(luz, luz);
+        if (u_Luces[i].w == 0.0 || d2 == 0.0) continue;
+
+        vec3 L = normalize(luz);
+        float difusa = dot(N, L);
+        if (difusa > 0.0) {
+            float especular = pow(max(dot(reflect(-L, N), V), 0.0), 24.0);
+            float intensidad = u_Luces[i].w / (1.0 + 0.00025 * d2);
+            color += intensidad * (u_Color.rgb * difusa + vec3(0.65 * especular));
+        }
+    }
+    v_Color = vec4(color, u_Color.a);
 }

@@ -19,17 +19,6 @@
 
 #include "load3ds.c"
 
-// Variable para inicializar los vectores correpondientes con los valores iniciales
-GLfloat light0_ambient_c[4]  = {   0.2f,   0.2f,  0.2f, 1.0f };
-GLfloat light0_diffuse_c[4]  = {   0.8f,   0.8f,  0.8f, 1.0f };
-GLfloat light0_specular_c[4] = {   1.0f,   1.0f,  1.0f, 1.0f };
-GLfloat light0_position_c[4] = {-100.0f, 100.0f, 50.0f, 1.0f };
-
-GLfloat light1_ambient_c[4]  = {   0.2f,   0.2f,  0.2f, 1.0f };
-GLfloat light1_diffuse_c[4]  = {   0.8f,   0.8f,  0.8f, 1.0f };
-GLfloat light1_specular_c[4] = {   1.0f,   1.0f,  1.0f, 1.0f };
-GLfloat light1_position_c[4] = {   0.0f, 100.0f,  0.0f, 1.0f };
-
 GLfloat mat_ambient_c[4]    = { 0.7f, 0.7f, 0.7f, 1.0f };
 GLfloat mat_diffuse_c[4]    = { 0.8f, 0.8f, 0.8f, 1.0f };
 GLfloat mat_specular_c[4]   = { 1.0f, 1.0f, 1.0f, 1.0f };
@@ -411,17 +400,11 @@ TEscena::TEscena() {
     memcpy(view_position, view_position_c, 3*sizeof(float));
     memcpy(view_rotate, view_rotate_c, 16*sizeof(float));
 
-    memcpy(light0_ambient, light0_ambient_c, 4*sizeof(float));
-
-    memcpy(light0_ambient, light0_ambient_c, 4*sizeof(float));
-    memcpy(light0_diffuse, light0_diffuse_c, 4*sizeof(float));
-    memcpy(light0_specular, light0_specular_c, 4*sizeof(float));
-    memcpy(light0_position, light0_position_c, 4*sizeof(float));
-
-    memcpy(light1_ambient, light1_ambient_c, 4*sizeof(float));
-    memcpy(light1_diffuse, light1_diffuse_c, 4*sizeof(float));
-    memcpy(light1_specular, light1_specular_c, 4*sizeof(float));
-    memcpy(light1_position, light1_position_c, 4*sizeof(float));
+    ambiente = 0.15f;
+    luces[0] = glm::vec4(-20, 20,  40, 0.8f);
+    luces[1] = glm::vec4(-35, 55, -40, 0.9f);
+    luces[2] = glm::vec4( 45, 45,  20, 0.8f);
+    encendida[0] = encendida[1] = encendida[2] = 1;
 
     memcpy(mat_ambient, mat_ambient_c, 4*sizeof(float));
     memcpy(mat_diffuse, mat_diffuse_c, 4*sizeof(float));
@@ -469,9 +452,10 @@ void __fastcall TEscena::InitGL()
 
     uProjectionMatrixLocation=shaderProgram->uniform(U_PROJECTIONMATRIX);
     uMVMatrixLocation=shaderProgram->uniform(U_MVMATRIX);
-    uVMatrixLocation=shaderProgram->uniform(U_VMATRIX);
+    uInvVistaLocation=shaderProgram->uniform(U_INV_VISTA);
     uColorLocation=shaderProgram->uniform(U_COLOR);
-    uLuz0Location=shaderProgram->uniform(U_LUZ0);
+    uLucesLocation=shaderProgram->uniform(U_LUCES);
+    uAmbienteLocation=shaderProgram->uniform(U_AMBIENTE);
     uReferenciaLocation=shaderProgram->uniform(U_REFERENCIA);
 
     /*
@@ -480,9 +464,7 @@ void __fastcall TEscena::InitGL()
 
     std::cout << "u_ProjectionMatrix Location: " << uProjectionMatrixLocation << std::endl;
     std::cout << "u_MVMatrix Location: " << uMVMatrixLocation << std::endl;
-    std::cout << "u_VMatrix Location: " << uVMatrixLocation << std::endl;
     std::cout << "u_Color Location: " << uColorLocation << std::endl;
-    std::cout << "u_Luz0 Location: " << uLuz0Location << std::endl;
     */
 
     // Habilitamos el paso de attributes
@@ -654,8 +636,12 @@ void __fastcall TEscena::Render()
 
     ActualizarCamara();
     glUniformMatrix4fv(uProjectionMatrixLocation, 1, GL_FALSE, glm::value_ptr(projectionMatrix));
-    glUniform1i(uLuz0Location, gui.light0_enabled);
-    glUniformMatrix4fv(uVMatrixLocation, 1, GL_FALSE, glm::value_ptr(viewMatrix));
+    glUniformMatrix4fv(uInvVistaLocation, 1, GL_FALSE, glm::value_ptr(glm::inverse(viewMatrix)));
+    glUniform1f(uAmbienteLocation, ambiente);
+    glm::vec4 activas[3];
+    for (int i = 0; i < 3; ++i)
+        activas[i] = encendida[i] ? luces[i] : glm::vec4(0.0f);
+    glUniform4fv(uLucesLocation, 3, glm::value_ptr(activas[0]));
 
     // Dibujar carretera y objetos
     RenderObjects(seleccion);
@@ -720,12 +706,6 @@ TGui::TGui() : botonVista(-1), modificadoresVista(0), movioVista(false)
 {
     sel = 1;
     enable_panel2 = 1;
-    light0_enabled = 1;
-    light1_enabled = 1;
-    light0_intensity = 0.8;
-    light1_intensity = 0.8;
-    memcpy(light0_position, light0_position_c, 4*sizeof(float));
-    memcpy(light1_position, light1_position_c, 4*sizeof(float));
 }
 
 void controlCallback(int control)
@@ -796,40 +776,22 @@ void __fastcall TGui::Init(int main_window) {
     // Añade una separación
     new GLUI_StaticText( glui, "" );
 
-    GLUI_Rollout *roll_lights = new GLUI_Rollout(glui, "Luces", false );
+    GLUI_Rollout *panelLuces = new GLUI_Rollout(glui, "Luces", false);
+    GLUI_Spinner *ambiente = new GLUI_Spinner(panelLuces, "Ambiente", &escena.ambiente);
+    ambiente->set_float_limits(0, 1);
 
-    GLUI_Panel *light0 = new GLUI_Panel( roll_lights, "Luz 1" );
-    GLUI_Panel *light1 = new GLUI_Panel( roll_lights, "Luz 2" );
-
-    new GLUI_Checkbox( light0, "Encendida", &light0_enabled, LIGHT0_ENABLED_ID, controlCallback );
-    light0_spinner = new GLUI_Spinner( light0, "Intensidad:", &light0_intensity,
-                            LIGHT0_INTENSITY_ID, controlCallback );
-    light0_spinner->set_float_limits( 0.0, 1.0 );
-    GLUI_Scrollbar *sb;
-    sb = new GLUI_Scrollbar( light0, "X",GLUI_SCROLL_HORIZONTAL,
-                            &escena.light0_position[0],LIGHT0_POSITION_ID,controlCallback);
-    sb->set_float_limits(-100,100);
-    sb = new GLUI_Scrollbar( light0, "Y",GLUI_SCROLL_HORIZONTAL,
-                            &escena.light0_position[1],LIGHT0_POSITION_ID,controlCallback);
-    sb->set_float_limits(-100,100);
-    sb = new GLUI_Scrollbar( light0, "Z",GLUI_SCROLL_HORIZONTAL,
-                            &escena.light0_position[2],LIGHT0_POSITION_ID,controlCallback);
-    sb->set_float_limits(-100,100);
-
-    new GLUI_Checkbox( light1, "Encendida", &light1_enabled, LIGHT1_ENABLED_ID, controlCallback );
-    light1_spinner = new GLUI_Spinner( light1, "Intensidad:", &light1_intensity,
-                            LIGHT1_INTENSITY_ID, controlCallback );
-    light1_spinner->set_float_limits( 0.0, 1.0 );
-    sb = new GLUI_Scrollbar( light1, "X",GLUI_SCROLL_HORIZONTAL,
-                            &escena.light1_position[0],LIGHT1_POSITION_ID,controlCallback);
-    sb->set_float_limits(-100,100);
-    sb = new GLUI_Scrollbar( light1, "Y",GLUI_SCROLL_HORIZONTAL,
-                            &escena.light1_position[1],LIGHT1_POSITION_ID,controlCallback);
-    sb->set_float_limits(-100,100);
-    sb = new GLUI_Scrollbar( light1, "Z",GLUI_SCROLL_HORIZONTAL,
-                            &escena.light1_position[2],LIGHT1_POSITION_ID,controlCallback);
-    sb->set_float_limits(-100,100);
-
+    const char *nombres[] = {"Luz 1", "Luz 2", "Luz 3"};
+    const char *ejes[] = {"X", "Y", "Z"};
+    for (int i = 0; i < 3; ++i) {
+        GLUI_Rollout *luz = new GLUI_Rollout(panelLuces, nombres[i], false);
+        new GLUI_Checkbox(luz, "Encendida", &escena.encendida[i]);
+        GLUI_Spinner *intensidad = new GLUI_Spinner(luz, "Intensidad", &escena.luces[i].w);
+        intensidad->set_float_limits(0, 1);
+        for (int eje = 0; eje < 3; ++eje) {
+            GLUI_Spinner *pos = new GLUI_Spinner(luz, ejes[eje], &escena.luces[i][eje]);
+            pos->set_float_limits(-100, 100);
+        }
+    }
 
     // Añade una separación
     new GLUI_StaticText( glui, "" );
@@ -911,42 +873,6 @@ void TGui::ActualizarControlesVista()
 void __fastcall TGui::ControlCallback( int control )
 {
     switch (control) {
-        case LIGHT0_ENABLED_ID: {
-            if ( light0_enabled )
-                light0_spinner->enable();
-            else
-                light0_spinner->disable();
-            break;
-        }
-        case LIGHT1_ENABLED_ID: {
-            if ( light1_enabled )
-                light1_spinner->enable();
-            else
-                light1_spinner->disable();
-            break;
-        }
-        case LIGHT0_INTENSITY_ID: {
-
-            float v[] = {
-                escena.light0_diffuse[0],  escena.light0_diffuse[1],
-                escena.light0_diffuse[2],  escena.light0_diffuse[3] };
-
-            v[0] *= light0_intensity;
-            v[1] *= light0_intensity;
-            v[2] *= light0_intensity;
-            break;
-        }
-        case LIGHT1_INTENSITY_ID: {
-
-            float v[] = {
-                escena.light1_diffuse[0],  escena.light1_diffuse[1],
-                escena.light1_diffuse[2],  escena.light1_diffuse[3] };
-
-            v[0] *= light1_intensity;
-            v[1] *= light1_intensity;
-            v[2] *= light1_intensity;
-            break;
-        }
         case ENABLE_ID: {
             glui2->enable();
             break;

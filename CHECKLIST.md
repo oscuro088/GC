@@ -1,6 +1,6 @@
 # CarGL · Checklist de la práctica 2
 
-**8 de 16 apartados obligatorios completos.** Las casillas se marcan cuando se pueden demostrar todos los requisitos del apartado. «Parcial» indica qué funciona y qué falta. La numeración sigue el [enunciado de la práctica](GC___Práctica_2__Programación_con_OpenGL__CarGL.pdf).
+**11 de 16 apartados obligatorios completos.** Las casillas se marcan cuando se pueden demostrar todos los requisitos del apartado. «Parcial» indica qué funciona y qué falta. La numeración sigue el [enunciado de la práctica](GC___Práctica_2__Programación_con_OpenGL__CarGL.pdf).
 
 ## Escena, vehículos y cámaras
 
@@ -20,9 +20,9 @@
 
 ## Iluminación, materiales y texturas
 
-- [ ] **1.11 · Iluminación especular.** Falta calcular el brillo según la normal y las direcciones de la luz y del observador.
-- [ ] **1.12 · Iluminación ambiental.** El shader usa un valor fijo de 0,15. Falta regularlo desde el panel.
-- [ ] **1.13 · Fuentes de luz.** Hay controles para dos luces y el shader usa una posición fija. Faltan tres luces puntuales con posición e intensidad ajustables que afecten a la imagen.
+- [x] **1.11 · Iluminación especular.** El brillo depende de la normal, la dirección de la luz y la del observador. Elige «COCHE 1» y «Seguimiento». Gira con las flechas y observa cómo cambia el reflejo en la caja del vehículo.
+- [x] **1.12 · Iluminación ambiental.** En «Luces», apaga las tres luces puntuales y varía «Ambiente» entre 0 y 1 para aislar su efecto. El valor inicial es 0,15.
+- [x] **1.13 · Fuentes de luz.** Despliega «Luz 1», «Luz 2» o «Luz 3». Cada luz tiene encendido, intensidad de 0 a 1 y coordenadas X, Y, Z de −100 a 100. Prueba a moverlas de una en una con la vista en planta.
 - [ ] **1.14 · Materiales.** Los objetos tienen colores distintos. Faltan tres materiales con propiedades de reflexión diferenciadas.
 - [ ] **1.15 · Texturas de color.** El cargador 3DS lee coordenadas UV. Falta comprobar los mapas UV de los modelos, cargar las imágenes y aplicar las texturas en los shaders.
 - [ ] **1.16 · Sombreado.** La iluminación actual se calcula por vértice y se interpola (Gouraud). Faltan el sombreado plano por cara, Phong por fragmento y el selector de los tres modos.
