@@ -1,11 +1,20 @@
+#version 130
 
-#ifdef GL_ES
-precision mediump float;	// Precisión media, en algunas gráficas no se soporta (depende de la versión de GLSL), en ese caso comentar o quitar esta línea
-#endif
+uniform int u_Sombreado;
+in vec4 v_Vista;
+in vec3 v_Normal;
+in vec4 v_Gouraud;
+flat in vec4 v_Plano;
+out vec4 color;
 
-varying vec4 v_Color;		// in: color del vertex shader
+vec4 iluminar(vec4 vista, vec3 normal);
 
 void main()
 {
-    		gl_FragColor = v_Color;
+    if (u_Sombreado == 1)
+        color = v_Plano; // flat mantiene un solo color en todo el triángulo.
+    else if (u_Sombreado == 2)
+        color = iluminar(v_Vista, v_Normal);
+    else
+        color = v_Gouraud;
 }

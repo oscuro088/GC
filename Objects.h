@@ -52,6 +52,7 @@
 #define CAMARA_ID            501
 #define VISTA_ID             502
 
+enum Sombreado { GOURAUD, PLANO, PHONG };
 enum Camara { LIBRE, AEREA, SEGUIMIENTO };
 enum Vista {
     FRONTAL, ANGULAR_HORIZONTAL, ANGULAR_ELEVADA,
@@ -78,6 +79,7 @@ enum Vista {
 #define U_LUCES                 "u_Luces[0]"
 #define U_AMBIENTE              "u_Ambiente"
 #define U_REFERENCIA            "u_Referencia"
+#define U_SOMBREADO             "u_Sombreado"
 
 //************************************************************** Clase TPrimtiva
 
@@ -124,7 +126,7 @@ public: // Atributos de la clase
 		int uInvVistaLocation;
 		int uColorLocation;
 		int uLucesLocation, uAmbienteLocation;
-        int uReferenciaLocation;
+        int uReferenciaLocation, uSombreadoLocation;
 
 		glm::mat4 projectionMatrix; // Almacena la matriz de proyección
         glm::mat4 viewMatrix;       // Almacena la matriz de la vista (cámara)
@@ -144,7 +146,7 @@ public: // Atributos de la clase
         int     last_x, last_y;
 
         // live variables usadas por GLUI en TGui
-        int     modoDibujo, caraFrontal;
+        int     modoDibujo, caraFrontal, sombreado;
         int     z_buffer;
         int     culling;
 

@@ -382,6 +382,7 @@ TEscena::TEscena() {
 
     // live variables usadas por GLUI en TGui
     modoDibujo = GL_FILL;
+    sombreado = GOURAUD;
     caraFrontal = GL_CCW;
     z_buffer = 1;
     culling = 0;
@@ -436,6 +437,9 @@ void __fastcall TEscena::InitGL()
     Shader shader;
 
     std::vector<GLuint> shaders;
+    // Las dos etapas comparten el mismo cálculo de iluminación.
+    shaders.push_back(shader.LoadShader("../../Shaders/Iluminacion.glsl", GL_VERTEX_SHADER));
+    shaders.push_back(shader.LoadShader("../../Shaders/Iluminacion.glsl", GL_FRAGMENT_SHADER));
     shaders.push_back(shader.LoadShader("../../Shaders/VertexShader.glsl", GL_VERTEX_SHADER));
     //std::cout << "Vertex Shader: " << shader.ReturnShaderID() << std::endl;
     shaders.push_back(shader.LoadShader("../../Shaders/FragmentShader.glsl", GL_FRAGMENT_SHADER));
@@ -457,6 +461,7 @@ void __fastcall TEscena::InitGL()
     uLucesLocation=shaderProgram->uniform(U_LUCES);
     uAmbienteLocation=shaderProgram->uniform(U_AMBIENTE);
     uReferenciaLocation=shaderProgram->uniform(U_REFERENCIA);
+    uSombreadoLocation=shaderProgram->uniform(U_SOMBREADO);
 
     /*
     std::cout << "a_Position Location: " << aPositionLocation << std::endl;
@@ -637,6 +642,7 @@ void __fastcall TEscena::Render()
     ActualizarCamara();
     glUniformMatrix4fv(uProjectionMatrixLocation, 1, GL_FALSE, glm::value_ptr(projectionMatrix));
     glUniformMatrix4fv(uInvVistaLocation, 1, GL_FALSE, glm::value_ptr(glm::inverse(viewMatrix)));
+    glUniform1i(uSombreadoLocation, sombreado);
     glUniform1f(uAmbienteLocation, ambiente);
     glm::vec4 activas[3];
     for (int i = 0; i < 3; ++i)
@@ -767,6 +773,10 @@ void __fastcall TGui::Init(int main_window) {
     GLUI_Listbox *frontal = new GLUI_Listbox(obj_panel, "Frontal", &escena.caraFrontal);
     frontal->add_item(GL_CCW, "Antihorario (CCW)");
     frontal->add_item(GL_CW, "Horario (CW)");
+    GLUI_Listbox *sombreado = new GLUI_Listbox(obj_panel, "Sombreado", &escena.sombreado);
+    sombreado->add_item(GOURAUD, "Gouraud");
+    sombreado->add_item(PLANO, "Plano");
+    sombreado->add_item(PHONG, "Phong");
     glui->add_column_to_panel(obj_panel, true);
     new GLUI_Checkbox(obj_panel, "Culling", &escena.culling);
     new GLUI_Checkbox(obj_panel, "Z Buffer", &escena.z_buffer);

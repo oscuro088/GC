@@ -4,6 +4,12 @@ Este archivo recoge los cambios realizados con Codex. Añade cada cambio al hist
 
 ## 2026-12-14
 
+### Sombreado (apartado 1.16)
+
+- Se añadió «Propiedades → Sombreado» con los modos Plano, Gouraud y Phong. Gouraud conserva el aspecto inicial de la escena.
+- Los tres modos comparten el cálculo de las luces en `Shaders/Iluminacion.glsl`. Plano usa `flat` para aplicar el color de un único vértice a todo el triángulo.
+- Los shaders requieren GLSL 1.30 (OpenGL 3.0). Tras actualizar, usa **Build → Rebuild** en Code::Blocks para que el ejecutable cargue también el archivo compartido.
+
 ### Iluminación (apartados 1.11 a 1.13)
 
 - Se añadió el brillo especular por vértice. La atenuación usa la distancia en la escena para que el zoom no cambie la intensidad de las luces.

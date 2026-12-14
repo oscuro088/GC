@@ -45,6 +45,7 @@
 		<Unit filename="Shader.cpp" />
 		<Unit filename="Shader.h" />
 		<Unit filename="Shaders/FragmentShader.glsl" />
+		<Unit filename="Shaders/Iluminacion.glsl" />
 		<Unit filename="Shaders/VertexShader.glsl" />
 		<Unit filename="main.cpp" />
 		<Extensions>

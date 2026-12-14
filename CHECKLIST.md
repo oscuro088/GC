@@ -1,6 +1,6 @@
 # CarGL · Checklist de la práctica 2
 
-**11 de 16 apartados obligatorios completos.** Las casillas se marcan cuando se pueden demostrar todos los requisitos del apartado. «Parcial» indica qué funciona y qué falta. La numeración sigue el [enunciado de la práctica](GC___Práctica_2__Programación_con_OpenGL__CarGL.pdf).
+**12 de 16 apartados obligatorios completos.** Las casillas se marcan cuando se pueden demostrar todos los requisitos del apartado. «Parcial» indica qué funciona y qué falta. La numeración sigue el [enunciado de la práctica](GC___Práctica_2__Programación_con_OpenGL__CarGL.pdf).
 
 ## Escena, vehículos y cámaras
 
@@ -25,7 +25,7 @@
 - [x] **1.13 · Fuentes de luz.** Despliega «Luz 1», «Luz 2» o «Luz 3». Cada luz tiene encendido, intensidad de 0 a 1 y coordenadas X, Y, Z de −100 a 100. Prueba a moverlas de una en una con la vista en planta.
 - [ ] **1.14 · Materiales.** Los objetos tienen colores distintos. Faltan tres materiales con propiedades de reflexión diferenciadas.
 - [ ] **1.15 · Texturas de color.** El cargador 3DS lee coordenadas UV. Falta comprobar los mapas UV de los modelos, cargar las imágenes y aplicar las texturas en los shaders.
-- [ ] **1.16 · Sombreado.** La iluminación actual se calcula por vértice y se interpola (Gouraud). Faltan el sombreado plano por cara, Phong por fragmento y el selector de los tres modos.
+- [x] **1.16 · Sombreado.** En «Propiedades → Sombreado», alterna entre Plano, Gouraud y Phong con el modo sólido y la cámara de seguimiento. Observa el asfalto bajo el coche naranja. Plano mantiene un color por triángulo, Gouraud interpola los colores de los vértices y Phong calcula la luz en cada fragmento con la normal interpolada y normalizada.
 
 ## Ampliaciones opcionales
 
