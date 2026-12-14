@@ -392,7 +392,8 @@ TEscena::TEscena() {
     show_road = 1;
 
     // live variables usadas por GLUI en TGui
-    wireframe = 0;
+    modoDibujo = GL_FILL;
+    caraFrontal = GL_CCW;
     z_buffer = 1;
     culling = 0;
 
@@ -432,8 +433,7 @@ void __fastcall TEscena::InitGL()
 {
     int tx, ty, tw, th;
 
-    // Habilita el z_buffer
-    glEnable(GL_DEPTH_TEST);
+    glCullFace(GL_BACK);
     glDepthFunc(GL_LESS);
 
     // Inicialización de GLEW
@@ -645,6 +645,13 @@ void __fastcall TEscena::Render()
     glClearColor(0.0, 0.7, 0.9, 1.0);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+    if (culling) glEnable(GL_CULL_FACE);
+    else glDisable(GL_CULL_FACE);
+    if (z_buffer) glEnable(GL_DEPTH_TEST);
+    else glDisable(GL_DEPTH_TEST);
+    glFrontFace(caraFrontal);
+    glPolygonMode(GL_FRONT_AND_BACK, modoDibujo);
+
     ActualizarCamara();
     glUniformMatrix4fv(uProjectionMatrixLocation, 1, GL_FALSE, glm::value_ptr(projectionMatrix));
     glUniform1i(uLuz0Location, gui.light0_enabled);
@@ -773,10 +780,16 @@ void __fastcall TGui::Init(int main_window) {
 
     /***** Control para las propiedades de escena *****/
 
-    new GLUI_Checkbox( obj_panel, "Modo Alambrico", &escena.wireframe, 1, controlCallback );
+    GLUI_Listbox *modo = new GLUI_Listbox(obj_panel, "Modo", &escena.modoDibujo);
+    modo->add_item(GL_FILL, "Solido");
+    modo->add_item(GL_LINE, "Alambrico");
+    modo->add_item(GL_POINT, "Puntos");
+    GLUI_Listbox *frontal = new GLUI_Listbox(obj_panel, "Frontal", &escena.caraFrontal);
+    frontal->add_item(GL_CCW, "Antihorario (CCW)");
+    frontal->add_item(GL_CW, "Horario (CW)");
     glui->add_column_to_panel(obj_panel, true);
-    new GLUI_Checkbox( obj_panel, "Culling", &escena.culling, 1, controlCallback );
-    new GLUI_Checkbox( obj_panel, "Z Buffer", &escena.z_buffer, 1, controlCallback );
+    new GLUI_Checkbox(obj_panel, "Culling", &escena.culling);
+    new GLUI_Checkbox(obj_panel, "Z Buffer", &escena.z_buffer);
 
     /******** Añade controles para las luces ********/
 

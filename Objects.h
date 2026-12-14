@@ -158,7 +158,7 @@ public: // Atributos de la clase
         int     last_x, last_y;
 
         // live variables usadas por GLUI en TGui
-        int     wireframe;
+        int     modoDibujo, caraFrontal;
         int     z_buffer;
         int     culling;
 

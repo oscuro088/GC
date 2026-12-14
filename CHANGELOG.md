@@ -4,6 +4,12 @@ Este archivo recoge los cambios realizados con Codex. Añade cada cambio al hist
 
 ## 2026-12-14
 
+### Visibilidad (apartados 1.7 a 1.10)
+
+- En «Propiedades», «Culling» activa el descarte de caras posteriores y «Frontal» permite elegir entre CCW y CW.
+- «Modo» permite dibujar en sólido, alámbrico o puntos. «Z Buffer» funciona de forma independiente en los tres modos.
+- Se mantiene la configuración inicial en sólido, con frente antihorario, descarte desactivado y profundidad activada.
+
 ### Cámaras y proyecciones (apartados 1.3 y 1.5)
 
 - Se añadieron las cámaras libre, aérea y de seguimiento en el panel «Camara y proyeccion». Las dos últimas toman como referencia el coche seleccionado.

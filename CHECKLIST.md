@@ -1,6 +1,6 @@
 # CarGL · Checklist de la práctica 2
 
-**4 de 16 apartados obligatorios completos.** Las casillas se marcan cuando se pueden demostrar todos los requisitos del apartado. «Parcial» indica qué funciona y qué falta. La numeración sigue el [enunciado de la práctica](GC___Práctica_2__Programación_con_OpenGL__CarGL.pdf).
+**8 de 16 apartados obligatorios completos.** Las casillas se marcan cuando se pueden demostrar todos los requisitos del apartado. «Parcial» indica qué funciona y qué falta. La numeración sigue el [enunciado de la práctica](GC___Práctica_2__Programación_con_OpenGL__CarGL.pdf).
 
 ## Escena, vehículos y cámaras
 
@@ -13,10 +13,10 @@
 
 ## Visibilidad
 
-- [ ] **1.7 · Descarte de caras posteriores.** La casilla «Culling» existe. Falta aplicar su estado al dibujar.
-- [ ] **1.8 · Caras frontales.** Falta elegir entre sentido horario (CW) y antihorario (CCW) y comprobar el efecto con el descarte activo.
-- [ ] **1.9 · Modos de visualización.** Solo se dibuja en sólido. Falta activar el modo alámbrico y añadir el modo de puntos.
-- [ ] **1.10 · Prueba de profundidad.** Se activa al iniciar. Falta conectarla a la casilla «Z Buffer» y comprobarla en todos los modos de dibujo.
+- [x] **1.7 · Descarte de caras posteriores.** En «Propiedades», activa «Culling» para descartar las caras posteriores. El efecto se aprecia bien en modo alámbrico.
+- [x] **1.8 · Caras frontales.** Con «Culling» activo, alterna «Frontal» entre antihorario (CCW) y horario (CW) para invertir las caras visibles.
+- [x] **1.9 · Modos de visualización.** En «Modo», elige sólido, alámbrico o puntos. Usa la cámara de seguimiento para comparar el detalle del coche.
+- [x] **1.10 · Prueba de profundidad.** Alterna «Z Buffer» en cualquiera de los tres modos. Al desactivarlo, el orden de dibujo determina qué superficies se ven.
 
 ## Iluminación, materiales y texturas
 
