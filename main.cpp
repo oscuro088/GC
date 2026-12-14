@@ -100,36 +100,17 @@ void Keyboard(unsigned char Key, int x, int y)
     glutPostRedisplay();
 }
 
-/**************************************** mySpecialKey() *************/
+// Las cuatro flechas se pueden mantener pulsadas de forma independiente.
+static bool arriba, abajo, izquierda, derecha;
 
-static void SpecialKey(int key, int x, int y)
+static void Flecha(int tecla, bool pulsada)
 {
-    TPrimitiva *car = escena.GetCar(escena.seleccion);
-
-    if (!car)
-        return;
-
-    switch (key)
-    {
-        case GLUT_KEY_LEFT:
-            car->ry += 3.0f;
-            break;
-        case GLUT_KEY_RIGHT:
-            car->ry -= 3.0f;
-            break;
-        case GLUT_KEY_UP:
-        case GLUT_KEY_DOWN: {
-            // El eje +Z local apunta hacia el morro del Ford.
-            const glm::vec3 frente(car->MatrizCoche()[2]);
-            const float sentido = key == GLUT_KEY_UP ? 1.0f : -1.0f;
-            car->tx += sentido * 0.05f * frente.x;
-            car->tz += sentido * 0.05f * frente.z;
-            car->rr += sentido * 8.0f;
-            break;
-        }
+    switch (tecla) {
+        case GLUT_KEY_UP:    arriba = pulsada; break;
+        case GLUT_KEY_DOWN:  abajo = pulsada; break;
+        case GLUT_KEY_LEFT:  izquierda = pulsada; break;
+        case GLUT_KEY_RIGHT: derecha = pulsada; break;
     }
-
-    glutPostRedisplay();
 }
 
 /***************************************** myGlutMenu() ***********/
@@ -151,6 +132,14 @@ void Render()
 
 void Idle()
 {
+    const unsigned int ahora = glutGet(GLUT_ELAPSED_TIME);
+    static unsigned int anterior = ahora;
+    const float dt = glm::min((ahora - anterior) * 0.001f, 0.1f);
+    anterior = ahora;
+
+    TPrimitiva *coche = escena.GetCar(escena.seleccion);
+    if (coche && dt > 0)
+        coche->Conducir(dt, arriba - abajo, izquierda - derecha);
     gui.Idle();
 }
 
@@ -176,20 +165,22 @@ int main(int argc, char* argv[])
 
     // Inicializa los valores de OpenGL para esta Aplicación
     escena.InitGL();
+    escena.CrearEscenario();
     gui.Init(main_window);
 
     glutDisplayFunc( Render );
     GLUI_Master.set_glutReshapeFunc( Reshape );
     GLUI_Master.set_glutKeyboardFunc( Keyboard );
-    GLUI_Master.set_glutSpecialFunc( SpecialKey );
+    GLUI_Master.set_glutSpecialFunc([](int k, int, int) { Flecha(k, true); });
+    glutSpecialUpFunc([](int k, int, int) { Flecha(k, false); });
+    glutEntryFunc([](int estado) {
+        if (estado == GLUT_LEFT) arriba = abajo = izquierda = derecha = false;
+    });
     GLUI_Master.set_glutMouseFunc( Mouse );
     glutMotionFunc( Motion );
 
     /**** We register the idle callback with GLUI, *not* with GLUT ****/
     GLUI_Master.set_glutIdleFunc( Idle );
-
-    // Crea el escenario
-    escena.CrearEscenario();
 
     /**** Regular GLUT main loop ****/
     glutMainLoop();

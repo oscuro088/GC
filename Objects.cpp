@@ -40,7 +40,12 @@ namespace {
 const float baseCiudad = -3.2728481f;
 const float superficieCiudad = -3.0973783f - baseCiudad;
 const float pasoManzana = 34.995308f;
-const float distanciaEjes = 4.24f;
+const float distanciaEjes = 4.24f, radioRueda = 0.45f;
+// El origen del Ford está en el eje delantero. +X es la izquierda del conductor.
+const glm::vec3 ruedas[] = {
+    {-0.95f, radioRueda, 0},             {0.95f, radioRueda, 0},
+    {-0.95f, radioRueda, -distanciaEjes}, {0.95f, radioRueda, -distanciaEjes}
+};
 
 // Dirección desde el centro hacia el observador en coordenadas globales.
 // El orden coincide con el enum Vista y con el desplegable de GLUI.
@@ -218,8 +223,7 @@ TPrimitiva::TPrimitiva(int DL, int t)
 
 		    tx = -2.0;
 		    ty =  0.0;
-		    tz =  0.0;
-		    rr =  0.0;
+		    tz = -distanciaEjes;
 
 		    memcpy(colores, coloresc_c, 8*sizeof(float));
 
@@ -232,14 +236,38 @@ TPrimitiva::TPrimitiva(int DL, int t)
 	} // switch
 }
 
-// La carrocería, las ruedas y la cámara comparten la misma pose del coche.
+void TPrimitiva::Conducir(float dt, int marcha, int giro)
+{
+    // La dirección puede cambiar en parado y vuelve al centro al soltar las flechas.
+    const float paso = 100.0f * dt;
+    volante += glm::clamp(30.0f * giro - volante, -paso, paso);
+    const float curvatura = std::tan(glm::radians(volante)) / distanciaEjes;
+    const float avance = 6.0f * marcha * dt;
+
+    // El centro del eje trasero recorre un arco. En marcha atrás se invierte el giro.
+    const float medioGiro = avance * curvatura / 2;
+    const float cuerda = medioGiro == 0 ? avance : avance * std::sin(medioGiro) / medioGiro;
+    const float rumbo = glm::radians(ry) + medioGiro;
+    tx += cuerda * std::sin(rumbo);
+    tz += cuerda * std::cos(rumbo);
+    ry = std::fmod(ry + glm::degrees(2 * medioGiro), 360.0f);
+
+    // Con la dirección de Ackermann las cuatro ruedas siguen círculos concéntricos.
+    for (int i = 0; i < 4; ++i) {
+        const float frontal = 1 - ruedas[i].x * curvatura;
+        const float lateral = (ruedas[i].z + distanciaEjes) * curvatura;
+        direccion[i] = std::atan2(lateral, frontal);
+        const float recorrido = avance * std::hypot(frontal, lateral);
+        rodadura[i] = std::fmod(rodadura[i] + recorrido / radioRueda, glm::radians(360.0f));
+    }
+}
+
 glm::mat4 TPrimitiva::MatrizCoche() const
 {
-    // El origen del modelo está en el eje delantero. Girar entre ambos ejes.
-    const glm::vec3 centro(0, 0, -distanciaEjes / 2);
-    glm::mat4 modelo = glm::translate(glm::mat4(1.0f), glm::vec3(tx, ty, tz) + centro);
+    // (tx, ty, tz) es el centro del eje trasero. El modelo empieza en el delantero.
+    glm::mat4 modelo = glm::translate(glm::mat4(1.0f), glm::vec3(tx, ty, tz));
     modelo = glm::rotate(modelo, glm::radians(ry), glm::vec3(0, 1, 0));
-    return glm::translate(modelo, -centro);
+    return glm::translate(modelo, glm::vec3(0, 0, distanciaEjes));
 }
 
 void __fastcall TPrimitiva::Render(int seleccion, bool reflejo)
@@ -350,17 +378,16 @@ void __fastcall TPrimitiva::Render(int seleccion, bool reflejo)
                 glVertexAttribPointer(escena.aPositionLocation, POSITION_COMPONENT_COUNT, GL_FLOAT, false, STRIDE, modelo1);
                 glVertexAttribPointer(escena.aNormalLocation, NORMAL_COMPONENT_COUNT, GL_FLOAT, false, STRIDE, modelo1+3);
 
-                for (int eje = 0; eje < 2; ++eje) {
-                    for (int lado = -1; lado <= 1; lado += 2) {
-                        modelMatrix = glm::translate(coche, glm::vec3(lado * 0.95f, 0.45f, -eje * distanciaEjes));
-                        modelMatrix = glm::rotate(modelMatrix, glm::radians(rr), glm::vec3(1, 0, 0));
-                        if (lado > 0)
-                            modelMatrix = glm::rotate(modelMatrix, glm::radians(180.0f), glm::vec3(0, 0, 1));
+                for (int i = 0; i < 4; ++i) {
+                    modelMatrix = glm::translate(coche, ruedas[i]);
+                    modelMatrix = glm::rotate(modelMatrix, direccion[i], glm::vec3(0, 1, 0));
+                    modelMatrix = glm::rotate(modelMatrix, rodadura[i], glm::vec3(1, 0, 0));
+                    if (ruedas[i].x > 0)
+                        modelMatrix = glm::rotate(modelMatrix, glm::radians(180.0f), glm::vec3(0, 0, 1));
 
-                        modelViewMatrix = escena.viewMatrix * modelMatrix;
-                        glUniformMatrix4fv(escena.uMVMatrixLocation, 1, GL_FALSE, glm::value_ptr(modelViewMatrix));
-                        glDrawArrays(GL_TRIANGLES, 0, num_vertices1);
-                    }
+                    modelViewMatrix = escena.viewMatrix * modelMatrix;
+                    glUniformMatrix4fv(escena.uMVMatrixLocation, 1, GL_FALSE, glm::value_ptr(modelViewMatrix));
+                    glDrawArrays(GL_TRIANGLES, 0, num_vertices1);
                 }
             }
             break;
@@ -701,7 +728,7 @@ void __fastcall TEscena::CrearEscenario()
     car2->colores[0][3] = 1.0;
     car2->tx = -15.5f;
     car2->ty = superficieCiudad;
-    car2->tz = 3;
+    car2->tz = 3.0f - distanciaEjes;
     AddCar(car1);
     AddCar(car2);
 }
@@ -742,6 +769,16 @@ void __fastcall TGui::Init(int main_window) {
 
     glui->add_radiobutton_to_group(radioGroup, "COCHE 1");
     glui->add_radiobutton_to_group(radioGroup, "COCHE 2");
+
+    glui->add_column_to_panel(panel0, true);
+    const char *canales[] = {"Rojo", "Verde", "Azul"};
+    for (int i = 0; i < escena.num_cars; ++i) {
+        GLUI_Rollout *color = new GLUI_Rollout(panel0, i == 0 ? "Color coche 1" : "Color coche 2", false);
+        for (int c = 0; c < 3; ++c) {
+            GLUI_Spinner *rgb = new GLUI_Spinner(color, canales[c], &escena.cars[i]->colores[0][c]);
+            rgb->set_float_limits(0, 1);
+        }
+    }
 
     GLUI_Panel *panelVista = new GLUI_Panel(glui, "Camara y proyeccion");
     GLUI_Listbox *camara = new GLUI_Listbox(panelVista, "Camara", &escena.camara, CAMARA_ID, controlCallback);

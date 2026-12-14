@@ -4,6 +4,13 @@ Este archivo recoge los cambios realizados con Codex. Añade cada cambio al hist
 
 ## 2026-12-14
 
+### Conducción del Ford (apartado 1.2)
+
+- Las flechas de marcha y dirección se pueden mantener pulsadas a la vez. El eje trasero sigue un arco y el coche conserva su orientación en parado.
+- La dirección de Ackermann orienta las ruedas delanteras con ángulos distintos. Las cuatro ruedan según la distancia que recorre cada una, también al retroceder.
+- En «Seleccion» se puede personalizar el color RGB de cada carrocería. Se conserva el Ford existente y queda pendiente el modelo propio del enunciado.
+- Se actualizaron la checklist y las líneas de `GUIA_CODIGO.txt`. Tras descargar los cambios, selecciona Release y usa **Build → Rebuild** en Code::Blocks para regenerar el ejecutable.
+
 ### Guía del código
 
 - Se añadió `GUIA_CODIGO.txt` con los archivos, líneas y funciones de los apartados 1.1 a 1.17. Las referencias corresponden al código de `a557d0f` e indican qué queda pendiente.

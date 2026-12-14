@@ -5,7 +5,7 @@
 ## Escena, vehículos y cámaras
 
 - [x] **1.1 · Carga y posicionamiento de modelos.** La ciudad usa ocho modelos 3DS con instancias, posiciones, giros y escalas. Se puede comprobar la distribución de las nueve manzanas en planta.
-- [ ] **1.2 · Vehículo propio, desplazamiento y giro.** Parcial. El Ford de ejemplo avanza, retrocede y gira. Las ruedas ruedan y heredan el giro de la carrocería una sola vez. Faltan el vehículo propio, la orientación de las ruedas directrices y la personalización del color.
+- [ ] **1.2 · Vehículo propio, desplazamiento y giro.** Parcial. El Ford permite conducir y girar a la vez. Las ruedas delanteras se orientan según la curva y cada rueda gira según su recorrido. Cada carrocería admite un color RGB independiente. Solo falta sustituir el Ford de ejemplo por un modelo propio para cumplir el PDF.
 - [x] **1.3 · Cámaras.** Libre, aérea y de seguimiento. Las dos últimas siguen al coche seleccionado. La vista cenital usa un vector vertical de pantalla perpendicular a la mirada.
 - [ ] **1.4 · Selección 3D.** Solo se puede elegir el coche desde el panel. Faltan los identificadores en el stencil, el clic ajustado al área de dibujo, el marcador y la sincronización con el panel.
 - [x] **1.5 · Proyecciones y vistas.** Doce vistas globales, ángulo y reducción editables en la oblicua general y cubo de referencia XYZ. La orientación y la proyección se aplican sin cambiar los modelos.
@@ -20,7 +20,7 @@
 
 ## Iluminación, materiales y texturas
 
-- [x] **1.11 · Iluminación especular.** El brillo depende de la normal, la dirección de la luz y la del observador. Elige «COCHE 1» y «Seguimiento». Gira con las flechas y observa cómo cambia el reflejo en la caja del vehículo.
+- [x] **1.11 · Iluminación especular.** El brillo depende de la normal, la dirección de la luz y la del observador. Elige «COCHE 1» y «Seguimiento». Avanza con ↑ mientras giras con ← o → y observa cómo cambia el reflejo en la caja del vehículo.
 - [x] **1.12 · Iluminación ambiental.** En «Luces», apaga las tres luces puntuales y varía «Ambiente» entre 0 y 1 para aislar su efecto. El valor inicial es 0,15.
 - [x] **1.13 · Fuentes de luz.** Despliega «Luz 1», «Luz 2» o «Luz 3». Cada luz tiene encendido, intensidad de 0 a 1 y coordenadas X, Y, Z de −100 a 100. Prueba a moverlas de una en una con la vista en planta.
 - [ ] **1.14 · Materiales.** Los objetos tienen colores distintos. Faltan tres materiales con propiedades de reflexión diferenciadas.
@@ -30,6 +30,13 @@
 ## Ampliaciones opcionales
 
 - [ ] **1.17 · Ampliaciones.** Sin ampliaciones verificadas. Este apartado queda fuera del recuento obligatorio.
+
+## Cómo demostrar la conducción
+
+1. Elige «COCHE 1» y «Seguimiento». Con el puntero sobre la escena, avanza con ↑ hasta el cruce. Sin soltar ↑, mantén ← o →. La dirección vuelve al centro cuando sueltas la flecha lateral.
+2. Mantén la flecha lateral, suelta ↑ y pulsa ↓. El coche se detiene y recorre la curva en sentido inverso.
+3. En «Aerea», desmarca «Opciones → Dibujar Coche» y deja «Dibujar Ruedas» activo. Pulsa solo ← o → para comprobar que la rueda delantera interior se orienta más que la exterior y la carrocería permanece en su sitio. Vuelve a activar «Dibujar Coche».
+4. Despliega «Color coche 1» o «Color coche 2» en «Seleccion». Cambia los canales rojo, verde y azul entre 0 y 1 y comprueba que las ruedas y el otro coche conservan su color.
 
 ## Cómo demostrar las cámaras y las vistas
 

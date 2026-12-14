@@ -91,7 +91,8 @@ public: // Atributos de la clase
 		float tx,ty,tz; 	    // Posición del objeto
 		float sx,sy,sz; 	    // Escalado del objeto
 		float rx,ry,rz;     	// Rotación del objeto
-		float rr;               // Rotación de las ruedas
+        float volante = 0;      // Dirección central en grados
+        float direccion[4] = {}, rodadura[4] = {};  // Radianes por rueda
 		float colores[2][4];    // Color RGB y canal Alfa
 
 		float   *modelo0;        // modelo a representar
@@ -103,6 +104,7 @@ public: // Atributos de la clase
 
 public: // Métodos
  		TPrimitiva(int DL, int tipo);
+        void Conducir(float dt, int marcha, int giro);
         glm::mat4 MatrizCoche() const;
         void __fastcall Render(int seleccion, bool reflejo=false);
 };
