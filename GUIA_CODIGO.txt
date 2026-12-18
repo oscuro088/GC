@@ -1,31 +1,31 @@
 CarGL | Guía rápida del código por apartados
 ============================================
-Práctica 2 de Gráficos por Computador · 18/12/2026 · Conducción del Ford (1.2)
-Las líneas se refieren a los archivos del mismo commit que esta guía.
+Práctica 2 de Gráficos por Computador · 18/12/2026 · Selección y materiales
+Para estudiar el código y practicar preguntas de examen, abre GUIA_ESTUDIO.md o GUIA_ESTUDIO.pdf.
 
 En Code::Blocks, abre el archivo y pulsa Ctrl+G para ir a la primera línea del rango.
 Los rangos incluyen ambos extremos. Si el código cambia, busca con Ctrl+F el nombre
 de la función o variable. Para ir a un apartado en esta guía, busca, por ejemplo, «1.6 |».
 
-Según CHECKLIST.md hay 12 de 16 apartados obligatorios completos. En el 1.2 se ha
-conservado el modelo de ejemplo. Quedan pendientes 1.4, 1.14 y 1.15. El 1.17 es opcional.
+Hay 14 de 16 apartados obligatorios completos. En 1.2 queda el modelo propio
+y en 1.15 la aplicación de texturas. El 1.17 es opcional.
 
 POR DÓNDE EMPEZAR
 -----------------
-  Objects.h       86-110   TPrimitiva representa un objeto, su modelo y su posición.
-  Objects.h      114-185   TEscena reúne los objetos, la cámara, las luces y el dibujo.
-  Objects.h      189-218   TGui gestiona los controles de la interfaz y el ratón.
+  Objects.h       88-112   TPrimitiva representa un objeto, su modelo y su posición.
+  Objects.h      116-188   TEscena reúne los objetos, la cámara, las luces y el dibujo.
+  Objects.h      192-221   TGui gestiona los controles de la interfaz y el ratón.
 
   main.cpp       164-192   main() abre la ventana, registra los eventos y crea la escena.
-  Objects.cpp    466-491   InitGL() carga los shaders de la carpeta Shaders/ y localiza
+  Objects.cpp    477-504   InitGL() carga los shaders de la carpeta Shaders/ y localiza
                            las variables que C++ les puede enviar.
   main.cpp       136-139   GLUT llama a Render(), que delega en escena.Render().
-  Objects.cpp    657-688   TEscena::Render() aplica las opciones, actualiza la cámara,
+  Objects.cpp    688-727   TEscena::Render() aplica las opciones, actualiza la cámara,
                            dibuja los objetos y los coches y muestra el fotograma.
 
 Para seguir una opción del panel, busca primero su texto y después su variable.
-Por ejemplo, en Objects.cpp la casilla «Z Buffer» de la línea 819 cambia z_buffer.
-En las líneas 664-665, Render() lee ese valor y activa o desactiva la prueba.
+Por ejemplo, en Objects.cpp la casilla «Z Buffer» de la línea 867 cambia z_buffer.
+En las líneas 695-696, Render() lee ese valor y activa o desactiva la prueba.
 
 ESCENA, VEHÍCULOS Y CÁMARAS
 ---------------------------
@@ -37,13 +37,13 @@ ESCENA, VEHÍCULOS Y CÁMARAS
   load3ds.c      382-408   Load3DS() lee el archivo y devuelve los datos de los vértices.
   Objects.cpp    192-217   Ajusta origen y escala. Las copias comparten una malla en la GPU.
   Objects.cpp    132-140   CrearObjetoCiudad() asigna la posición (tx, ty, tz) y el giro ry.
-  Objects.cpp    696-718   CrearEscenario() distribuye las calles y las nueve manzanas.
-                           Elige el parque central en la línea 709 y coloca la fuente en la 718.
-  Objects.cpp    341-352   La matriz Model coloca cada copia. glDrawArrays dibuja los triángulos.
+  Objects.cpp    744-766   CrearEscenario() distribuye las calles y las nueve manzanas.
+                           Elige el parque central en la línea 757 y coloca la fuente en la 766.
+  Objects.cpp    349-360   La matriz Model coloca cada copia. glDrawArrays dibuja los triángulos.
 
 1.2 | Vehículo propio, desplazamiento y giro [Parcial]
   Objects.cpp    222-234   Carga FordF250.3ds y RuedaFord.3ds.
-  Objects.cpp    720-733   Crea los dos coches. Cada uno tiene su propio color y posición.
+  Objects.cpp    768-781   Crea los dos coches. Cada uno tiene su propio color y posición.
   main.cpp       103-114   Flecha() guarda el estado de cada tecla por separado.
   main.cpp       116-122   PulsarFlecha() y SoltarFlecha() actualizan las teclas activas.
                            EntradaRaton() las restablece al salir del área de dibujo.
@@ -58,70 +58,74 @@ ESCENA, VEHÍCULOS Y CÁMARAS
                            (dirección de Ackermann). El ángulo de rodamiento en radianes es
                            la distancia recorrida por cada rueda dividida por su radio.
   Objects.cpp    265-271   MatrizCoche() sitúa el Ford a partir del centro del eje trasero.
-  Objects.cpp    357-392   Las ruedas heredan la matriz del coche una vez. A continuación
+  Objects.cpp    365-401   Las ruedas heredan la matriz del coche una vez. A continuación
                            se aplica a cada una su orientación y su rodamiento local.
-  Objects.cpp    773-781   «Color coche 1» y «Color coche 2» ajustan el rojo, verde y azul.
+  Objects.cpp    821-829   «Color coche 1» y «Color coche 2» ajustan el rojo, verde y azul.
   Para probarlo, mantén ↑ y añade ← o → al llegar al cruce. Con ↓ se retrocede.
   Para completar el requisito del PDF queda sustituir el Ford por un modelo propio.
 
 1.3 | Cámaras libre, aérea y de seguimiento [Completo]
-  Objects.cpp    783-787   El selector «Camara» modifica escena.camara.
-  Objects.cpp    946-965   ControlCallback() coordina la cámara y el coche seleccionado.
-  Objects.cpp    568-586   ActualizarCamara() usa glm::lookAt para mirar desde arriba
+  Objects.cpp    831-835   El selector «Camara» modifica escena.camara.
+  Objects.cpp    995-1014  ControlCallback() coordina la cámara y el coche seleccionado.
+  Objects.cpp    599-617   ActualizarCamara() usa glm::lookAt para mirar desde arriba
                            o desde detrás del coche. La cámara aérea usa -Z como eje
                            vertical de la pantalla para evitar que coincida con la mirada.
-  Objects.cpp    611-618   La cámara libre combina orientación, desplazamiento y escala.
+  Objects.cpp    642-649   La cámara libre combina orientación, desplazamiento y escala.
 
-1.4 | Selección de vehículos con el ratón (picking 3D) [Pendiente]
-  Objects.cpp    765-771   El panel «Seleccion» permite elegir un coche o «NINGUNO».
-  Objects.cpp    958-965   SEL_ID copia la selección del panel a escena.seleccion.
-  Objects.cpp  1082-1086   Al soltar el botón izquierdo sin arrastrar se llama a Pick3D().
-  Objects.cpp    691-693   TEscena::Pick3D() sigue vacía.
-  main.cpp           168   GLUT_STENCIL reserva el búfer donde se puede guardar un ID por píxel.
-  Falta escribir los ID, convertir el clic al área de dibujo, leer el ID bajo el cursor,
-  marcar el coche seleccionado y actualizar el panel.
+1.4 | Selección de vehículos con el ratón (picking 3D) [Completo]
+  main.cpp           168   GLUT_STENCIL reserva el búfer para los identificadores.
+  Objects.cpp    813-819   El panel «Seleccion» usa 0, 1 y 2 para ninguno y los dos coches.
+  Objects.cpp  1132-1136   Al soltar el botón izquierdo sin arrastrar se llama a Pick3D().
+  Objects.cpp    730-741   Convierte Y, comprueba los márgenes de GLUI y guarda el clic.
+  Objects.cpp    691-713   Limpia el stencil y dibuja primero la ciudad, después los coches.
+  Objects.cpp    561-585   RenderCars() escribe el ID visible y dibuja el contorno exterior.
+  Objects.cpp    717-726   Lee el ID del píxel antes de intercambiar los búferes.
+  Objects.cpp  1007-1014   SEL_ID sincroniza el panel y vuelve a cámara libre si el ID es 0.
+  Objects.cpp  1048-1051   Adapta el grosor del borde al área de dibujo.
+  Shaders/VertexShader.glsl   23-26   Expande el contorno según la normal proyectada.
+  Shaders/FragmentShader.glsl 14-15   Pinta de negro la pasada de contorno.
 
 1.5 | Proyecciones y vistas [Completo]
   Objects.cpp      57-70   vistas[] define las direcciones de las 12 vistas globales.
-  Objects.cpp    789-800   Controles de vista, ángulo, reducción y cubo de referencia.
-  Objects.cpp    589-608   glm::perspective crea la perspectiva y glm::ortho la proyección
+  Objects.cpp    837-848   Controles de vista, ángulo, reducción y cubo de referencia.
+  Objects.cpp    620-639   glm::perspective crea la perspectiva y glm::ortho la proyección
                            paralela. En las oblicuas, la cizalla desplaza X e Y según Z.
-  Objects.cpp    621-653   RenderReferencia() dibuja el cubo con X rojo, Y verde y Z azul.
-  Objects.cpp    931-945   Cambiar de vista o restablecerla limpia los ajustes manuales.
-  Objects.cpp   992-1003   Reshape() recalcula la proporción solo si el área tiene tamaño válido.
+  Objects.cpp    652-684   RenderReferencia() dibuja el cubo con X rojo, Y verde y Z azul.
+  Objects.cpp    980-994   Cambiar de vista o restablecerla limpia los ajustes manuales.
+  Objects.cpp   1040-1053  Reshape() recalcula la proporción solo si el área tiene tamaño válido.
 
 1.6 | Control de la cámara con el ratón [Completo]
   main.cpp       185-186   Registra Mouse() para los botones y Motion() para el arrastre.
-  Objects.cpp  1072-1081   TGui::Mouse() guarda botón, teclas y posición al iniciar el gesto.
-  Objects.cpp  1007-1022   TGui::Motion() calcula cuánto se movió el cursor y comprueba
+  Objects.cpp  1122-1131   TGui::Mouse() guarda botón, teclas y posición al iniciar el gesto.
+  Objects.cpp  1057-1072   TGui::Motion() calcula cuánto se movió el cursor y comprueba
                            que la cámara esté libre y «Permitir Movimiento» esté activo.
-  Objects.cpp  1031-1037   Botón derecho para escalar.
-  Objects.cpp  1038-1052   Mayús y botón izquierdo para desplazar.
-  Objects.cpp  1053-1067   Botón izquierdo para rotar. Ctrl al iniciar cualquiera de
+  Objects.cpp  1081-1087   Botón derecho para escalar.
+  Objects.cpp  1088-1102   Mayús y botón izquierdo para desplazar.
+  Objects.cpp  1103-1117   Botón izquierdo para rotar. Ctrl al iniciar cualquiera de
                            los tres gestos limita el cambio al eje Z.
 
 VISIBILIDAD
 -----------
 1.7 | Descarte de caras posteriores [Completo]
-  Objects.cpp        818   «Culling» cambia la variable culling.
-  Objects.cpp        447   glCullFace(GL_BACK) indica que se descartan las caras posteriores.
-  Objects.cpp    662-663   GL_CULL_FACE activa o desactiva el descarte al dibujar.
+  Objects.cpp        866   «Culling» cambia la variable culling.
+  Objects.cpp        458   glCullFace(GL_BACK) indica que se descartan las caras posteriores.
+  Objects.cpp    693-694   GL_CULL_FACE activa o desactiva el descarte al dibujar.
 
 1.8 | Sentido de los vértices y caras frontales [Completo]
-  Objects.cpp    810-812   «Frontal» permite elegir antihorario (CCW) u horario (CW).
-  Objects.cpp        666   glFrontFace(caraFrontal) usa ese orden de los vértices en
+  Objects.cpp    858-860   «Frontal» permite elegir antihorario (CCW) u horario (CW).
+  Objects.cpp        697   glFrontFace(caraFrontal) usa ese orden de los vértices en
                            pantalla para decidir qué cara es frontal. Se aprecia con «Culling».
 
 1.9 | Modos de visualización [Completo]
-  Objects.cpp    806-809   «Modo» guarda la opción elegida en modoDibujo.
-  Objects.cpp        667   glPolygonMode dibuja el relleno, los bordes o los vértices
+  Objects.cpp    854-857   «Modo» guarda la opción elegida en modoDibujo.
+  Objects.cpp        698   glPolygonMode dibuja el relleno, los bordes o los vértices
                            de los mismos triángulos según el modo seleccionado.
 
 1.10 | Prueba de profundidad (Z Buffer) [Completo]
-  Objects.cpp        819   La casilla «Z Buffer» cambia z_buffer.
-  Objects.cpp        448   Con GL_LESS se dibuja un fragmento si está más cerca de la
+  Objects.cpp        867   La casilla «Z Buffer» cambia z_buffer.
+  Objects.cpp        459   Con GL_LESS se dibuja un fragmento si está más cerca de la
                            cámara que el que ya ocupa ese punto de la pantalla.
-  Objects.cpp    660-665   Render() limpia la profundidad y aplica GL_DEPTH_TEST.
+  Objects.cpp    691-696   Render() limpia la profundidad y aplica GL_DEPTH_TEST.
                            Al desactivarlo, el orden de dibujo determina qué queda visible.
 
 ILUMINACIÓN, MATERIALES Y SOMBREADO
@@ -131,56 +135,61 @@ y el de fragmentos calcula el color de cada punto del triángulo que se va a dib
 Un uniform es un dato que C++ envía al shader, por ejemplo la intensidad ambiental.
 
 1.11 | Iluminación especular [Completo]
-  Shaders/Iluminacion.glsl  15-23   iluminar() obtiene la normal N, perpendicular a la
+  Shaders/Iluminacion.glsl  17-25   iluminar() obtiene la normal N, perpendicular a la
                                     superficie, y la dirección V hacia el observador.
-  Shaders/Iluminacion.glsl  31-36   reflect calcula el reflejo de la luz. Cuanto más
+  Shaders/Iluminacion.glsl  33-39   reflect calcula el reflejo de la luz. Cuanto más
                                     se alinea con V, mayor es el brillo. El exponente
-                                    24 de pow controla cuánto se concentra ese brillo.
+                                    del material controla cuánto se concentra ese brillo.
 
 1.12 | Iluminación ambiental [Completo]
-  Objects.cpp                 431   El valor inicial de ambiente es 0,15.
-  Objects.cpp             826-828   «Ambiente» permite ajustarlo entre 0 y 1.
-  Objects.cpp                 673   glUniform1f envía el valor al shader.
-  Shaders/Iluminacion.glsl     25   Multiplica el color del objeto por u_Ambiente.
+  Objects.cpp                 442   El valor inicial de ambiente es 0,15.
+  Objects.cpp             875-877   «Ambiente» permite ajustarlo entre 0 y 1.
+  Objects.cpp                 704   glUniform1f envía el valor al shader.
+  Shaders/Iluminacion.glsl     47   Multiplica el color base por la suma de ambiente y luz difusa.
                                     Para aislar este efecto, apaga las tres luces.
 
 1.13 | Fuentes de luz [Completo]
-  Objects.h               138-140   luces[3] guarda la posición en XYZ y la intensidad en W.
-  Objects.cpp             432-435   Valores iniciales de las tres luces puntuales.
-  Objects.cpp             830-841   Controles de encendido, intensidad (0 a 1) y XYZ (-100 a 100).
-  Objects.cpp             674-677   Envía las tres luces al shader con intensidad cero
+  Objects.h               140-142   luces[3] guarda la posición en XYZ y la intensidad en W.
+  Objects.cpp             443-446   Valores iniciales de las tres luces puntuales.
+  Objects.cpp             879-890   Controles de encendido, intensidad (0 a 1) y XYZ (-100 a 100).
+  Objects.cpp             705-708   Envía las tres luces al shader con intensidad cero
                                     para las que estén apagadas.
-  Shaders/Iluminacion.glsl  26-38   Suma la contribución de cada luz y la reduce con la distancia.
+  Shaders/Iluminacion.glsl  28-41   Suma la contribución de cada luz y la reduce con la distancia.
 
-1.14 | Materiales [Pendiente]
-  Objects.h               142-145   Declara los parámetros de reflexión y brillo.
-  Objects.cpp             437-440   Inicializa los parámetros mat_* de la escena.
-  Shaders/Iluminacion.glsl  34-36   Los objetos comparten los valores de brillo 24 y 0,65.
-  Falta definir al menos tres materiales y aplicar sus propiedades de reflexión
-  al dibujar cada objeto. El color base ya varía entre objetos.
+1.14 | Materiales [Completo]
+  Objects.cpp             277-283   Asigna pintura a la chapa, metal a farolas y papeleras
+                                    y un acabado mate al resto de la ciudad.
+  Objects.cpp                 384   Cambia al caucho antes de dibujar las ruedas.
+  Objects.cpp                 503   Localiza el uniform u_Material.
+  Shaders/Iluminacion.glsl      6   Sus tres componentes son kd, ks y el exponente.
+  Shaders/Iluminacion.glsl  36-39   Aplica el material a las componentes difusa y especular.
 
 1.15 | Texturas de color [Pendiente]
   load3ds.c               179-184   Lee las coordenadas UV, que sitúan cada vértice en la imagen.
   load3ds.c               369-370   Guarda U y V al final de los datos de cada vértice.
-  Objects.cpp             347-351   El dibujo de la ciudad envía al shader posición y normal.
+  Objects.cpp             355-359   El dibujo de la ciudad envía al shader posición y normal.
   Falta verificar las UV de los modelos, cargar las imágenes, enviar las UV al shader
   y usar el color de la textura en el cálculo del color final.
 
 1.16 | Sombreado plano, Gouraud y Phong [Completo]
+  Desactiva «Estilo comic» para comparar los tres modos en el coche seleccionado.
   Objects.h                    55   El orden de Sombreado asigna Gouraud=0, Plano=1 y Phong=2.
-  Objects.cpp             813-816   «Propiedades > Sombreado» permite elegir el modo.
-  Objects.cpp                 672   glUniform1i comunica la elección al shader.
-  Shaders/VertexShader.glsl 18-26   Transforma posición y normal. Para Plano y Gouraud
+  Objects.cpp             861-864   «Propiedades > Sombreado» permite elegir el modo.
+  Objects.cpp                 703   glUniform1i comunica la elección al shader.
+  Shaders/VertexShader.glsl 19-30   Transforma posición y normal. Para Plano y Gouraud
                                     calcula la iluminación en los vértices.
   Shaders/FragmentShader.glsl    7  flat evita que el color plano se interpole.
-  Shaders/FragmentShader.glsl 14-19  Plano usa el color de un vértice en todo el triángulo.
+  Shaders/FragmentShader.glsl 14-21  Plano usa el color de un vértice en todo el triángulo.
                                      Gouraud interpola los colores de los tres vértices.
                                      Phong llama a iluminar() en cada fragmento con la
                                      normal interpolada.
-  Shaders/Iluminacion.glsl  15-16   iluminar() normaliza esa normal antes de usarla.
+  Shaders/Iluminacion.glsl  17-18   iluminar() normaliza esa normal antes de usarla.
 
 1.17 | Ampliaciones [Opcional]
-  No hay una ampliación verificada a la que asignar líneas de código.
+  Objects.cpp                 868   Activa o desactiva «Estilo comic».
+  Objects.cpp                 569   Solo el coche elegido recibe el modo CEL.
+  Shaders/Iluminacion.glsl  42-46   Cuantiza la luz en cuatro bandas. El contorno de
+                                    selección sigue visible al desactivar el efecto.
 
 Los apartados 2, 3 y 4 del PDF tratan las condiciones, la entrega y la puntuación.
 Para preparar la demostración de las funciones, consulta CHECKLIST.md.

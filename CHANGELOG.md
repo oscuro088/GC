@@ -4,6 +4,11 @@ Este archivo recoge los cambios realizados con Codex. Añade cada cambio al hist
 
 ## 2026-12-18
 
+### Guía de estudio para el examen
+
+- Se añadieron [la guía de estudio](GUIA_ESTUDIO.md) y [su versión imprimible](GUIA_ESTUDIO.pdf), separadas de la memoria. Reúnen fragmentos del código de `b7de015`, explicaciones, pruebas y preguntas razonadas de los apartados 1.1 a 1.17.
+- Se actualizaron los números de línea de [la guía rápida](GUIA_CODIGO.txt).
+
 ### Selección por clic y estilo de cómic (apartados 1.4 y 1.17)
 
 - La carrocería y sus ruedas comparten un ID de stencil. Un clic selecciona el vehículo visible y actualiza el panel. El fondo devuelve la cámara al modo libre. Arrastrar sigue moviendo la vista.
