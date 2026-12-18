@@ -43,8 +43,8 @@ const float pasoManzana = 34.995308f;
 const float distanciaEjes = 4.24f, radioRueda = 0.45f;
 // El origen del Ford está en el eje delantero. +X es la izquierda del conductor.
 const glm::vec3 ruedas[] = {
-    {-0.95f, radioRueda, 0},             {0.95f, radioRueda, 0},
-    {-0.95f, radioRueda, -distanciaEjes}, {0.95f, radioRueda, -distanciaEjes}
+    glm::vec3(-0.95f, radioRueda, 0),              glm::vec3(0.95f, radioRueda, 0),
+    glm::vec3(-0.95f, radioRueda, -distanciaEjes), glm::vec3(0.95f, radioRueda, -distanciaEjes)
 };
 
 // Dirección desde el centro hacia el observador en coordenadas globales.
@@ -143,8 +143,8 @@ TPrimitiva *CrearObjetoCiudad(int tipo, float x, float y, float z, float giro = 
 //************************************************************** Clase TPrimitiva
 
 TPrimitiva::TPrimitiva(int DL, int t)
+    : volante(0), direccion(), rodadura()
 {
-
     ID   = DL;
     tipo = t;
     bufferCiudad = 0;
@@ -257,7 +257,7 @@ void TPrimitiva::Conducir(float dt, int marcha, int giro)
         const float frontal = 1 - ruedas[i].x * curvatura;
         const float lateral = (ruedas[i].z + distanciaEjes) * curvatura;
         direccion[i] = std::atan2(lateral, frontal);
-        const float recorrido = avance * std::hypot(frontal, lateral);
+        const float recorrido = avance * std::sqrt(frontal * frontal + lateral * lateral);
         rodadura[i] = std::fmod(rodadura[i] + recorrido / radioRueda, glm::radians(360.0f));
     }
 }

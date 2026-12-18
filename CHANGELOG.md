@@ -2,6 +2,14 @@
 
 Este archivo recoge los cambios realizados con Codex. Añade cada cambio al historial en el mismo commit que lo incorpora, con la fecha y un resumen breve.
 
+## 2026-12-18
+
+### Compatibilidad de la conducción con MinGW (apartado 1.2)
+
+- Se sustituyó `std::hypot` por el cálculo equivalente con `std::sqrt`. La inicialización de las ruedas y los controles de teclado ahora son compatibles con C++98.
+- `Load3DS` acepta rutas de solo lectura para evitar avisos al cargar los modelos. Se actualizaron las líneas de `main.cpp` en la guía.
+- Para aplicar la corrección, usa **Build → Rebuild** en Code::Blocks. Puedes mantener la configuración actual del compilador.
+
 ## 2026-12-14
 
 ### Conducción del Ford (apartado 1.2)

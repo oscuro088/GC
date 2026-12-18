@@ -113,6 +113,14 @@ static void Flecha(int tecla, bool pulsada)
     }
 }
 
+static void PulsarFlecha(int tecla, int, int) { Flecha(tecla, true); }
+static void SoltarFlecha(int tecla, int, int) { Flecha(tecla, false); }
+
+static void EntradaRaton(int estado)
+{
+    if (estado == GLUT_LEFT) arriba = abajo = izquierda = derecha = false;
+}
+
 /***************************************** myGlutMenu() ***********/
 
 void Menu( int value )
@@ -171,11 +179,9 @@ int main(int argc, char* argv[])
     glutDisplayFunc( Render );
     GLUI_Master.set_glutReshapeFunc( Reshape );
     GLUI_Master.set_glutKeyboardFunc( Keyboard );
-    GLUI_Master.set_glutSpecialFunc([](int k, int, int) { Flecha(k, true); });
-    glutSpecialUpFunc([](int k, int, int) { Flecha(k, false); });
-    glutEntryFunc([](int estado) {
-        if (estado == GLUT_LEFT) arriba = abajo = izquierda = derecha = false;
-    });
+    GLUI_Master.set_glutSpecialFunc( PulsarFlecha );
+    glutSpecialUpFunc( SoltarFlecha );
+    glutEntryFunc( EntradaRaton );
     GLUI_Master.set_glutMouseFunc( Mouse );
     glutMotionFunc( Motion );
 

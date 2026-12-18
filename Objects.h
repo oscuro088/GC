@@ -91,8 +91,8 @@ public: // Atributos de la clase
 		float tx,ty,tz; 	    // Posición del objeto
 		float sx,sy,sz; 	    // Escalado del objeto
 		float rx,ry,rz;     	// Rotación del objeto
-        float volante = 0;      // Dirección central en grados
-        float direccion[4] = {}, rodadura[4] = {};  // Radianes por rueda
+        float volante;          // Dirección central en grados
+        float direccion[4], rodadura[4];  // Radianes por rueda
 		float colores[2][4];    // Color RGB y canal Alfa
 
 		float   *modelo0;        // modelo a representar

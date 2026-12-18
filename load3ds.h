@@ -13,6 +13,6 @@
 // 3,4,5 - normal
 // 6,7 - texture coordinate
 
-float *Load3DS(char *name,int *num_vertex);
+float *Load3DS(const char *name,int *num_vertex);
 
 #endif /* __LOAD3DS_H__ */

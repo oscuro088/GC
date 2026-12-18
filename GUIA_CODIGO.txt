@@ -1,6 +1,6 @@
 CarGL | Guía rápida del código por apartados
 ============================================
-Práctica 2 de Gráficos por Computador · 14/12/2026 · Conducción del Ford (1.2)
+Práctica 2 de Gráficos por Computador · 18/12/2026 · Conducción del Ford (1.2)
 Las líneas se refieren a los archivos del mismo commit que esta guía.
 
 En Code::Blocks, abre el archivo y pulsa Ctrl+G para ir a la primera línea del rango.
@@ -16,10 +16,10 @@ POR DÓNDE EMPEZAR
   Objects.h      114-185   TEscena reúne los objetos, la cámara, las luces y el dibujo.
   Objects.h      189-218   TGui gestiona los controles de la interfaz y el ratón.
 
-  main.cpp       156-186   main() abre la ventana, registra los eventos y crea la escena.
+  main.cpp       164-192   main() abre la ventana, registra los eventos y crea la escena.
   Objects.cpp    466-491   InitGL() carga los shaders de la carpeta Shaders/ y localiza
                            las variables que C++ les puede enviar.
-  main.cpp       128-131   GLUT llama a Render(), que delega en escena.Render().
+  main.cpp       136-139   GLUT llama a Render(), que delega en escena.Render().
   Objects.cpp    657-688   TEscena::Render() aplica las opciones, actualiza la cámara,
                            dibuja los objetos y los coches y muestra el fotograma.
 
@@ -45,8 +45,10 @@ ESCENA, VEHÍCULOS Y CÁMARAS
   Objects.cpp    222-234   Carga FordF250.3ds y RuedaFord.3ds.
   Objects.cpp    720-733   Crea los dos coches. Cada uno tiene su propio color y posición.
   main.cpp       103-114   Flecha() guarda el estado de cada tecla por separado.
-  main.cpp       174-178   GLUT avisa al pulsar y soltar. Salir del área borra las pulsaciones.
-  main.cpp       133-144   Idle() combina avance y dirección para el coche seleccionado.
+  main.cpp       116-122   PulsarFlecha() y SoltarFlecha() actualizan las teclas activas.
+                           EntradaRaton() las restablece al salir del área de dibujo.
+  main.cpp       182-184   Registra estas tres funciones para recibir los eventos de GLUT.
+  main.cpp       141-152   Idle() combina avance y dirección para el coche seleccionado.
                            dt mide los segundos desde la actualización anterior.
   Objects.cpp      43-48   Define la distancia entre ejes, el radio y la posición de las ruedas.
   Objects.cpp    239-253   Conducir() centra la dirección al soltarla. El eje trasero sigue
@@ -75,7 +77,7 @@ ESCENA, VEHÍCULOS Y CÁMARAS
   Objects.cpp    958-965   SEL_ID copia la selección del panel a escena.seleccion.
   Objects.cpp  1082-1086   Al soltar el botón izquierdo sin arrastrar se llama a Pick3D().
   Objects.cpp    691-693   TEscena::Pick3D() sigue vacía.
-  main.cpp           160   GLUT_STENCIL reserva el búfer donde se puede guardar un ID por píxel.
+  main.cpp           168   GLUT_STENCIL reserva el búfer donde se puede guardar un ID por píxel.
   Falta escribir los ID, convertir el clic al área de dibujo, leer el ID bajo el cursor,
   marcar el coche seleccionado y actualizar el panel.
 
@@ -89,7 +91,7 @@ ESCENA, VEHÍCULOS Y CÁMARAS
   Objects.cpp   992-1003   Reshape() recalcula la proporción solo si el área tiene tamaño válido.
 
 1.6 | Control de la cámara con el ratón [Completo]
-  main.cpp       179-180   Registra Mouse() para los botones y Motion() para el arrastre.
+  main.cpp       185-186   Registra Mouse() para los botones y Motion() para el arrastre.
   Objects.cpp  1072-1081   TGui::Mouse() guarda botón, teclas y posición al iniciar el gesto.
   Objects.cpp  1007-1022   TGui::Motion() calcula cuánto se movió el cursor y comprueba
                            que la cámara esté libre y «Permitir Movimiento» esté activo.
