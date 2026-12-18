@@ -3,6 +3,7 @@
 uniform mat4 u_ProjectionMatrix;
 uniform mat4 u_InvVista;
 uniform vec4 u_Color;
+uniform vec3 u_Material;  // kd, ks y exponente
 uniform bool u_Referencia;
 uniform float u_Ambiente;
 uniform vec4 u_Luces[3];  // XYZ en la escena e intensidad en W
@@ -22,7 +23,7 @@ vec4 iluminar(vec4 vista, vec3 normal)
                         -u_ProjectionMatrix[2][1] / u_ProjectionMatrix[1][1], 1.0);
     vec3 V = normalize((u_InvVista * vec4(haciaOjo, 0.0)).xyz);
 
-    vec3 color = u_Color.rgb * u_Ambiente;
+    float difusaTotal = 0.0, brillo = 0.0;
     for (int i = 0; i < 3; ++i) {
         vec3 luz = u_Luces[i].xyz - P;
         float d2 = dot(luz, luz);
@@ -31,10 +32,11 @@ vec4 iluminar(vec4 vista, vec3 normal)
         vec3 L = normalize(luz);
         float difusa = dot(N, L);
         if (difusa > 0.0) {
-            float especular = pow(max(dot(reflect(-L, N), V), 0.0), 24.0);
+            float especular = pow(max(dot(reflect(-L, N), V), 0.0), u_Material.z);
             float intensidad = u_Luces[i].w / (1.0 + 0.00025 * d2);
-            color += intensidad * (u_Color.rgb * difusa + vec3(0.65 * especular));
+            difusaTotal += intensidad * u_Material.x * difusa;
+            brillo += intensidad * u_Material.y * especular;
         }
     }
-    return vec4(color, u_Color.a);
+    return vec4(u_Color.rgb * (u_Ambiente + difusaTotal) + vec3(brillo), u_Color.a);
 }

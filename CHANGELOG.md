@@ -4,6 +4,11 @@ Este archivo recoge los cambios realizados con Codex. Añade cada cambio al hist
 
 ## 2026-12-18
 
+### Materiales (apartado 1.14)
+
+- Se asignaron pintura a la carrocería, caucho a las ruedas, metal a farolas y papeleras y un acabado mate al resto de la ciudad. Cada material regula la reflexión difusa, la especular y la concentración del brillo.
+- El shader compartido aplica los materiales en Plano, Gouraud y Phong. Tras actualizar, usa **Build → Rebuild** para que el ejecutable envíe los nuevos parámetros.
+
 ### Compatibilidad de la conducción con MinGW (apartado 1.2)
 
 - Se sustituyó `std::hypot` por el cálculo equivalente con `std::sqrt`. La inicialización de las ruedas y los controles de teclado ahora son compatibles con C++98.

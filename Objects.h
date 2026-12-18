@@ -80,6 +80,7 @@ enum Vista {
 #define U_AMBIENTE              "u_Ambiente"
 #define U_REFERENCIA            "u_Referencia"
 #define U_SOMBREADO             "u_Sombreado"
+#define U_MATERIAL              "u_Material"
 
 //************************************************************** Clase TPrimtiva
 
@@ -128,7 +129,7 @@ public: // Atributos de la clase
 		int uInvVistaLocation;
 		int uColorLocation;
 		int uLucesLocation, uAmbienteLocation;
-        int uReferenciaLocation, uSombreadoLocation;
+        int uReferenciaLocation, uSombreadoLocation, uMaterialLocation;
 
 		glm::mat4 projectionMatrix; // Almacena la matriz de proyección
         glm::mat4 viewMatrix;       // Almacena la matriz de la vista (cámara)

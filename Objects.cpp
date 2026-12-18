@@ -274,6 +274,14 @@ void __fastcall TPrimitiva::Render(int seleccion, bool reflejo)
 {
     glm::mat4   modelMatrix;
     glm::mat4   modelViewMatrix;
+    // Material (difusa, especular, exponente de brillo).
+    if (tipo == COCHE_ID)
+        glUniform3f(escena.uMaterialLocation, 0.90f, 0.85f, 72.0f); // pintura
+    else if (tipo == FAROLA_ID || tipo == PAPELERA_ID)
+        glUniform3f(escena.uMaterialLocation, 0.60f, 1.00f, 36.0f); // metal
+    else
+        glUniform3f(escena.uMaterialLocation, 0.90f, 0.06f, 8.0f);  // mate
+
     switch (tipo) {
 
         case CARRETERA_ID: {
@@ -373,6 +381,7 @@ void __fastcall TPrimitiva::Render(int seleccion, bool reflejo)
 
             if (escena.show_wheels)
             {
+                glUniform3f(escena.uMaterialLocation, 0.60f, 0.08f, 12.0f); // caucho
                 glUniform4fv(escena.uColorLocation, 1, (const GLfloat *) colores[1]);
                 // Asociamos los vértices y sus normales
                 glVertexAttribPointer(escena.aPositionLocation, POSITION_COMPONENT_COUNT, GL_FLOAT, false, STRIDE, modelo1);
@@ -489,6 +498,7 @@ void __fastcall TEscena::InitGL()
     uAmbienteLocation=shaderProgram->uniform(U_AMBIENTE);
     uReferenciaLocation=shaderProgram->uniform(U_REFERENCIA);
     uSombreadoLocation=shaderProgram->uniform(U_SOMBREADO);
+    uMaterialLocation=shaderProgram->uniform(U_MATERIAL);
 
     /*
     std::cout << "a_Position Location: " << aPositionLocation << std::endl;
