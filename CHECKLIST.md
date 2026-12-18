@@ -9,7 +9,7 @@
 - [x] **1.3 · Cámaras.** Libre, aérea y de seguimiento. Las dos últimas siguen al coche seleccionado. La vista cenital usa un vector vertical de pantalla perpendicular a la mirada.
 - [x] **1.4 · Selección 3D.** En planta, pulsa la carrocería o las ruedas de cada coche y comprueba el panel «Seleccion». El stencil guarda el ID visible. El coche elegido tiene un contorno negro. Al pulsar el fondo se deselecciona y la cámara vuelve a libre. Arrastrar la vista conserva la selección.
 - [x] **1.5 · Proyecciones y vistas.** Doce vistas globales, ángulo y reducción editables en la oblicua general y cubo de referencia XYZ. La orientación y la proyección se aplican sin cambiar los modelos.
-- [x] **1.6 · Control con el ratón.** La cámara libre gira sobre sí misma. Permite desplazar y escalar la vista, incluidos los gestos con Ctrl para el eje Z.
+- [x] **1.6 · Control con el ratón.** La cámara libre gira sobre sí misma. El zoom conserva el centro del encuadre tras girar o desplazar la vista. Ctrl limita cada gesto al eje Z.
 
 ## Visibilidad
 
@@ -46,7 +46,8 @@
 4. Activa «Cubo de referencia XYZ». Las aristas rojas siguen X, las verdes Y y las azules Z. Compara los grupos de aristas que convergen en las perspectivas frontal, angular horizontal y angular elevada.
 5. Compara planta, alzado y perfil. Luego compara las longitudes proyectadas de las aristas en isométrica, dimétrica y trimétrica. En la primera coinciden las tres, en la segunda coinciden dos y en la tercera las tres son distintas.
 6. Compara caballera y Cabinet. Ambas usan 45° y la profundidad se representa a escala 1 y 0,5, respectivamente. En «Oblicua general», cambia «Angulo (grados)» y «Reduccion» para comprobar los dos efectos.
-7. Elige «Angular elevada» y activa «Permitir Movimiento». Arrastra suavemente hacia la derecha con el botón izquierdo. La cámara mira a la derecha y el parque se desplaza a la izquierda. Desplázate con Mayús y el botón izquierdo, y vuelve a girar desde la nueva posición. Usa el botón derecho para escalar y Ctrl al iniciar cada gesto para actuar sobre Z.
+7. Elige «Angular elevada» y activa «Permitir Movimiento». Arrastra suavemente hacia la derecha con el botón izquierdo. La cámara mira a la derecha y el parque se desplaza a la izquierda. Desplázate con Mayús y el botón izquierdo, y vuelve a girar desde la nueva posición. Mantén Ctrl al iniciar un gesto para actuar sobre Z.
+8. Centra un banco o una esquina de un edificio lejos de la fuente. Arrastra hacia arriba y hacia abajo con el botón derecho. El detalle elegido debe permanecer en el centro de la imagen al acercar y alejar el zoom. Para avanzar o retroceder en perspectiva, usa Mayús + Ctrl y arrastra con el botón izquierdo.
 
 ## Entrega y revisión
 

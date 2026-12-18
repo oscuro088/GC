@@ -638,14 +638,14 @@ void TEscena::ActualizarCamara()
         const float semiancho = semialto * xy_aspect;
         projectionMatrix = glm::ortho(-semiancho, semiancho, -semialto, semialto, -1000.0f, 1000.0f) * cizalla;
     }
+    const float zoom = glm::clamp(scale, 5.0f, 800.0f) / 100.0f;
+    projectionMatrix = glm::scale(glm::mat4(1.0f), glm::vec3(zoom, zoom, 1)) * projectionMatrix;
 
     // R * T lleva el ojo al origen antes de girar. Así la cámara gira sobre sí misma.
-    const glm::vec3 up = vista == PLANTA ? norte : vertical;
     viewMatrix = glm::scale(glm::mat4(1.0f), glm::vec3(1, 1, view_scale_z));
     viewMatrix *= glm::make_mat4(view_rotate);
     viewMatrix = glm::translate(viewMatrix, desplazamiento);
-    viewMatrix *= glm::lookAt(glm::vec3(0), -vistas[vista].desde, up);
-    viewMatrix = glm::scale(viewMatrix, glm::vec3(scale / 100.0f));
+    viewMatrix *= glm::lookAt(glm::vec3(0), -vistas[vista].desde, vista == PLANTA ? norte : vertical);
     viewMatrix = glm::translate(viewMatrix, glm::vec3(0, -5, 0));
 }
 
@@ -948,7 +948,7 @@ void __fastcall TGui::Init(int main_window) {
     GLUI_Translation *trans_y = new GLUI_Translation( glui2, "Traslacion Escena Y", GLUI_TRANSLATION_Y, &escena.view_position[1] );
     trans_y->set_speed( .005 );
     new GLUI_Column( glui2, false );
-    GLUI_Translation *trans_z = new GLUI_Translation( glui2, "Traslacion Escena Z", GLUI_TRANSLATION_Z, &escena.scale );
+    GLUI_Translation *trans_z = new GLUI_Translation( glui2, "Zoom", GLUI_TRANSLATION_Z, &escena.scale );
     trans_z->set_speed( .005 );
 
 }

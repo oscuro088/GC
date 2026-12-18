@@ -70,7 +70,7 @@ ESCENA, VEHÍCULOS Y CÁMARAS
   Objects.cpp    599-617   ActualizarCamara() usa glm::lookAt para mirar desde arriba
                            o desde detrás del coche. La cámara aérea usa -Z como eje
                            vertical de la pantalla para evitar que coincida con la mirada.
-  Objects.cpp    642-649   La cámara libre gira sobre sí misma. El producto R · T aplica
+  Objects.cpp    644-649   La cámara libre gira sobre sí misma. El producto R · T aplica
                            el desplazamiento antes del giro y mantiene fijo el observador.
 
 1.4 | Selección de vehículos con el ratón (picking 3D) [Completo]
@@ -100,7 +100,9 @@ ESCENA, VEHÍCULOS Y CÁMARAS
   Objects.cpp  1122-1131   TGui::Mouse() guarda botón, teclas y posición al iniciar el gesto.
   Objects.cpp  1057-1072   TGui::Motion() calcula cuánto se movió el cursor y comprueba
                            que la cámara esté libre y «Permitir Movimiento» esté activo.
-  Objects.cpp  1081-1087   Botón derecho para escalar.
+  Objects.cpp  1081-1087   El botón derecho modifica el zoom. Con Ctrl se escala solo Z.
+  Objects.cpp    641-642   Se amplían X e Y después de proyectar. El centro de la pantalla
+                           queda fijo incluso después de girar o desplazar la vista.
   Objects.cpp  1088-1102   Mayús e izquierdo para desplazar. La traspuesta del giro
                            mantiene el arrastre alineado con los ejes de pantalla.
   Objects.cpp  1103-1117   Botón izquierdo para mirar alrededor. Sensibilidad de 0,08° por

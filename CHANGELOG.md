@@ -4,6 +4,11 @@ Este archivo recoge los cambios realizados con Codex. Añade cada cambio al hist
 
 ## 2026-12-18
 
+### Zoom de la cámara libre (apartados 1.3 y 1.6)
+
+- El botón derecho y el control inferior «Zoom» amplían la imagen alrededor del centro del encuadre actual. La escala se aplica a X e Y después de la proyección. La posición y la orientación de la cámara se conservan.
+- En perspectiva se puede avanzar y retroceder en la dirección de la mirada con Mayús + Ctrl y el botón izquierdo. Se actualizaron la checklist y la guía rápida.
+
 ### Guía de estudio actualizada para la cámara libre
 
 - Los apartados 1.3 y 1.6 explican el orden del giro y la traslación, la sensibilidad y el uso de la matriz traspuesta al arrastrar. La guía y el PDF enlazan al código de `3a84bcc`.
