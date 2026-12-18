@@ -1,6 +1,6 @@
 CarGL | Guía rápida del código por apartados
 ============================================
-Práctica 2 de Gráficos por Computador · 18/12/2026 · Selección y materiales
+Práctica 2 de Gráficos por Computador · 18/12/2026 · Cámara libre
 Para estudiar el código y practicar preguntas de examen, abre GUIA_ESTUDIO.md o GUIA_ESTUDIO.pdf.
 
 En Code::Blocks, abre el archivo y pulsa Ctrl+G para ir a la primera línea del rango.
@@ -70,7 +70,8 @@ ESCENA, VEHÍCULOS Y CÁMARAS
   Objects.cpp    599-617   ActualizarCamara() usa glm::lookAt para mirar desde arriba
                            o desde detrás del coche. La cámara aérea usa -Z como eje
                            vertical de la pantalla para evitar que coincida con la mirada.
-  Objects.cpp    642-649   La cámara libre combina orientación, desplazamiento y escala.
+  Objects.cpp    642-649   La cámara libre gira sobre sí misma. El producto R · T aplica
+                           el desplazamiento antes del giro y mantiene fijo el observador.
 
 1.4 | Selección de vehículos con el ratón (picking 3D) [Completo]
   main.cpp           168   GLUT_STENCIL reserva el búfer para los identificadores.
@@ -100,9 +101,11 @@ ESCENA, VEHÍCULOS Y CÁMARAS
   Objects.cpp  1057-1072   TGui::Motion() calcula cuánto se movió el cursor y comprueba
                            que la cámara esté libre y «Permitir Movimiento» esté activo.
   Objects.cpp  1081-1087   Botón derecho para escalar.
-  Objects.cpp  1088-1102   Mayús y botón izquierdo para desplazar.
-  Objects.cpp  1103-1117   Botón izquierdo para rotar. Ctrl al iniciar cualquiera de
-                           los tres gestos limita el cambio al eje Z.
+  Objects.cpp  1088-1102   Mayús e izquierdo para desplazar. La traspuesta del giro
+                           mantiene el arrastre alineado con los ejes de pantalla.
+  Objects.cpp  1103-1117   Botón izquierdo para mirar alrededor. Sensibilidad de 0,08° por
+                           píxel en perspectiva y 0,35° en vistas paralelas y giro sobre Z.
+                           Ctrl al iniciar cualquiera de los tres gestos actúa sobre Z.
 
 VISIBILIDAD
 -----------

@@ -639,11 +639,11 @@ void TEscena::ActualizarCamara()
         projectionMatrix = glm::ortho(-semiancho, semiancho, -semialto, semialto, -1000.0f, 1000.0f) * cizalla;
     }
 
-    // Los controles manuales se aplican sobre la orientación de referencia.
+    // R * T lleva el ojo al origen antes de girar. Así la cámara gira sobre sí misma.
     const glm::vec3 up = vista == PLANTA ? norte : vertical;
-    viewMatrix = glm::translate(glm::mat4(1.0f), desplazamiento);
-    viewMatrix = glm::scale(viewMatrix, glm::vec3(1, 1, view_scale_z));
+    viewMatrix = glm::scale(glm::mat4(1.0f), glm::vec3(1, 1, view_scale_z));
     viewMatrix *= glm::make_mat4(view_rotate);
+    viewMatrix = glm::translate(viewMatrix, desplazamiento);
     viewMatrix *= glm::lookAt(glm::vec3(0), -vistas[vista].desde, up);
     viewMatrix = glm::scale(viewMatrix, glm::vec3(scale / 100.0f));
     viewMatrix = glm::translate(viewMatrix, glm::vec3(0, -5, 0));
@@ -936,7 +936,7 @@ void __fastcall TGui::Init(int main_window) {
     glui->set_main_gfx_window( window_id );
     glui2->set_main_gfx_window( window_id );
 
-    view_rot = new GLUI_Rotation(glui2, "Rotacion Escena", escena.view_rotate );
+    view_rot = new GLUI_Rotation(glui2, "Rotacion camara", escena.view_rotate );
     view_rot->set_spin( 1.0 );
     new GLUI_Column( glui2, false );
     GLUI_Translation *trans_xy = new GLUI_Translation(glui2, "Traslacion Escena XY", GLUI_TRANSLATION_XY, escena.view_position );
@@ -1093,15 +1093,15 @@ void __fastcall TGui::Motion(int x, int y)
             const float distancia = escena.vista <= ANGULAR_ELEVADA
                 ? glm::max(1.0f, std::fabs(escena.viewMatrix[3][2])) : 1.0f;
             const float unidades = 2.0f * distancia / (viewport[3] * escena.projectionMatrix[1][1]);
-            if (ejeZ) {
-                escena.view_position[2] -= dy * unidades;
-            } else {
-                escena.view_position[0] += dx * unidades;
-                escena.view_position[1] -= dy * unidades;
-            }
+            // Pasar el arrastre de los ejes de pantalla a los de la vista inicial.
+            const glm::vec3 delta = ejeZ ? glm::vec3(0, 0, -dy / escena.view_scale_z) : glm::vec3(dx, -dy, 0);
+            const glm::mat3 giro(glm::make_mat4(escena.view_rotate));
+            const glm::vec3 paso = glm::transpose(giro) * delta * unidades;
+            for (int i = 0; i < 3; ++i)
+                escena.view_position[i] += paso[i];
         }
     } else {
-        const float paso = glm::radians(0.35f);
+        const float paso = glm::radians(!ejeZ && escena.vista <= ANGULAR_ELEVADA ? 0.08f : 0.35f);
         glm::mat4 giro(1.0f);
         if (ejeZ) {
             giro = glm::rotate(giro, dx * paso, glm::vec3(0, 0, 1));

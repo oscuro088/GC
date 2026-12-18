@@ -4,6 +4,12 @@ Este archivo recoge los cambios realizados con Codex. Añade cada cambio al hist
 
 ## 2026-12-18
 
+### Giro de la cámara libre (apartados 1.3 y 1.6)
+
+- La vista libre gira sobre la posición actual del observador, incluso después de desplazarse. El control inferior «Rotacion camara» usa el mismo punto de giro.
+- El botón izquierdo gira 0,08° por píxel en perspectiva. Las vistas paralelas y el giro sobre Z mantienen 0,35° por píxel. Mayús y el botón izquierdo desplazan según los ejes de la pantalla.
+- Se actualizaron la checklist y la guía rápida. Se comprobó el punto de giro en las doce vistas, la vuelta desde las cámaras del vehículo y la selección por clic.
+
 ### Guía de estudio para el examen
 
 - Se añadieron [la guía de estudio](GUIA_ESTUDIO.md) y [su versión imprimible](GUIA_ESTUDIO.pdf), separadas de la memoria. Reúnen fragmentos del código de `b7de015`, explicaciones, pruebas y preguntas razonadas de los apartados 1.1 a 1.17.
