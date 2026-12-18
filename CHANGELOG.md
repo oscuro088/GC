@@ -4,6 +4,10 @@ Este archivo recoge los cambios realizados con Codex. Añade cada cambio al hist
 
 ## 2026-12-18
 
+### Guía de estudio del zoom
+
+- Se actualizó la explicación de los apartados 1.3, 1.5 y 1.6 en la guía y el PDF. Incluye una comprobación del centro de la imagen y la diferencia entre ampliar el encuadre y avanzar por la escena.
+
 ### Zoom de la cámara libre (apartados 1.3 y 1.6)
 
 - El botón derecho y el control inferior «Zoom» amplían la imagen alrededor del centro del encuadre actual. La escala se aplica a X e Y después de la proyección. La posición y la orientación de la cámara se conservan.
