@@ -410,6 +410,8 @@ void __fastcall TPrimitiva::Render(int seleccion, bool reflejo)
 TEscena::TEscena() {
 
     seleccion = 1;
+    clicX = -1;
+    estiloComic = 1;
     num_cars = 0;
 
     show_car = 1;
@@ -499,6 +501,7 @@ void __fastcall TEscena::InitGL()
     uReferenciaLocation=shaderProgram->uniform(U_REFERENCIA);
     uSombreadoLocation=shaderProgram->uniform(U_SOMBREADO);
     uMaterialLocation=shaderProgram->uniform(U_MATERIAL);
+    uBordeLocation=shaderProgram->uniform(U_BORDE);
 
     /*
     std::cout << "a_Position Location: " << aPositionLocation << std::endl;
@@ -557,10 +560,28 @@ TPrimitiva __fastcall *TEscena::GetCar(int id)
 
 void __fastcall TEscena::RenderCars(bool reflejo) {
 
-    for (int i=0; i<num_cars; i++)
-    {
+    // El fondo conserva el ID 0. Solo se escribe el ID si pasa la profundidad.
+    glEnable(GL_STENCIL_TEST);
+    glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
+    for (int i = 0; i < num_cars; ++i) {
+        const int id = cars[i]->ID;
+        glStencilFunc(GL_ALWAYS, id, 0xFF);
+        glUniform1i(uSombreadoLocation, id == seleccion && estiloComic ? CEL : sombreado);
         cars[i]->Render(seleccion, reflejo);
     }
+
+    // El contorno solo ocupa el exterior de los coches y conserva sus ID.
+    glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
+    TPrimitiva *elegido = GetCar(seleccion);
+    if (elegido) {
+        glStencilFunc(GL_EQUAL, 0, 0xFF);
+        glDepthMask(GL_FALSE);
+        glUniform1i(uSombreadoLocation, CONTORNO);
+        elegido->Render(seleccion, reflejo);
+        glDepthMask(GL_TRUE);
+    }
+    glDisable(GL_STENCIL_TEST);
+    glUniform1i(uSombreadoLocation, sombreado);
 }
 
 /******************** TEscena::RenderCars() **********************************/
@@ -667,7 +688,7 @@ void TEscena::RenderReferencia()
 void __fastcall TEscena::Render()
 {
     glClearColor(0.0, 0.7, 0.9, 1.0);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 
     if (culling) glEnable(GL_CULL_FACE);
     else glDisable(GL_CULL_FACE);
@@ -689,17 +710,34 @@ void __fastcall TEscena::Render()
     // Dibujar carretera y objetos
     RenderObjects(seleccion);
 
-    // Dibujar coches
-    RenderCars(seleccion);
+    RenderCars();
     if (mostrarReferencia)
         RenderReferencia();
 
+    // Leer el fotograma recién dibujado antes del intercambio de búferes.
+    if (clicX >= 0) {
+        GLubyte id = 0;
+        glReadPixels(clicX, clicY, 1, 1, GL_STENCIL_INDEX, GL_UNSIGNED_BYTE, &id);
+        clicX = -1;
+        gui.sel = GetCar(id) ? id : 0;
+        gui.ControlCallback(SEL_ID);
+        glutPostRedisplay();
+    }
     glutSwapBuffers();
 }
 
 // Selecciona un objeto a través del ratón
 void __fastcall TEscena::Pick3D(int mouse_x, int mouse_y)
 {
+    GLint vp[4];
+    glGetIntegerv(GL_VIEWPORT, vp);
+    // GLUT cuenta desde arriba. El viewport ya incluye los márgenes de GLUI.
+    const int y = glutGet(GLUT_WINDOW_HEIGHT) - 1 - mouse_y;
+    if (mouse_x < vp[0] || mouse_x >= vp[0] + vp[2] || y < vp[1] || y >= vp[1] + vp[3])
+        return;
+    clicX = mouse_x;
+    clicY = y;
+    glutPostRedisplay();
 }
 
 // Crea todo el escenario
@@ -827,6 +865,7 @@ void __fastcall TGui::Init(int main_window) {
     glui->add_column_to_panel(obj_panel, true);
     new GLUI_Checkbox(obj_panel, "Culling", &escena.culling);
     new GLUI_Checkbox(obj_panel, "Z Buffer", &escena.z_buffer);
+    new GLUI_Checkbox(obj_panel, "Estilo comic", &escena.estiloComic);
 
     /******** Añade controles para las luces ********/
 
@@ -967,11 +1006,10 @@ void __fastcall TGui::ControlCallback( int control )
         }
         case SEL_ID: {
             escena.seleccion = sel;
-            if (!sel) {
+            if (!sel)
                 escena.camara = LIBRE;
-                glui->sync_live();
-                ActualizarControlesVista();
-            }
+            glui->sync_live();
+            ActualizarControlesVista();
             break;
         }
   } // switch
@@ -1008,6 +1046,8 @@ void __fastcall TGui::Reshape( int xx, int yy )
         return;
 
     glViewport(x, y, ancho, alto);
+    // Dos píxeles en coordenadas normalizadas del viewport.
+    glUniform2f(escena.uBordeLocation, 4.0f / ancho, 4.0f / alto);
     escena.xy_aspect = static_cast<float>(ancho) / alto;
     glutPostRedisplay();
 }

@@ -5,6 +5,7 @@ uniform mat4 u_InvVista;
 uniform vec4 u_Color;
 uniform vec3 u_Material;  // kd, ks y exponente
 uniform bool u_Referencia;
+uniform int u_Sombreado;
 uniform float u_Ambiente;
 uniform vec4 u_Luces[3];  // XYZ en la escena e intensidad en W
 
@@ -37,6 +38,11 @@ vec4 iluminar(vec4 vista, vec3 normal)
             difusaTotal += intensidad * u_Material.x * difusa;
             brillo += intensidad * u_Material.y * especular;
         }
+    }
+    if (u_Sombreado == 3) {
+        // Cuatro bandas de luz directa conservando el color de la carrocería.
+        float nivel = floor(min(difusaTotal + brillo, 1.0) * 3.0 + 0.5) / 3.0;
+        return vec4(u_Color.rgb * (u_Ambiente + nivel), u_Color.a);
     }
     return vec4(u_Color.rgb * (u_Ambiente + difusaTotal) + vec3(brillo), u_Color.a);
 }

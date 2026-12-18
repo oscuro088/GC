@@ -4,6 +4,13 @@ Este archivo recoge los cambios realizados con Codex. Añade cada cambio al hist
 
 ## 2026-12-18
 
+### Selección por clic y estilo de cómic (apartados 1.4 y 1.17)
+
+- La carrocería y sus ruedas comparten un ID de stencil. Un clic selecciona el vehículo visible y actualiza el panel. El fondo devuelve la cámara al modo libre. Arrastrar sigue moviendo la vista.
+- El seleccionado tiene un contorno negro. La casilla «Propiedades → Estilo comic» permite alternar entre cuatro bandas de luz y el sombreado general sin quitar el marcador.
+- La ventana solicita una muestra por píxel para leer el stencil de forma consistente. Esto puede dejar bordes más dentados. Se conservan el doble búfer y la prueba de profundidad.
+- Usa **Build → Rebuild** tras actualizar los archivos C++ y GLSL.
+
 ### Materiales (apartado 1.14)
 
 - Se asignaron pintura a la carrocería, caucho a las ruedas, metal a farolas y papeleras y un acabado mate al resto de la ciudad. Cada material regula la reflexión difusa, la especular y la concentración del brillo.

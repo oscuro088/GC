@@ -165,7 +165,7 @@ int main(int argc, char* argv[])
 {
     // Inicializa GLUT and crea la ventana principal
     glutInit(&argc, argv);
-    glutInitDisplayMode( GLUT_RGBA | GLUT_DOUBLE | GLUT_DEPTH | GLUT_STENCIL | GLUT_MULTISAMPLE );
+    glutInitDisplayMode( GLUT_RGBA | GLUT_DOUBLE | GLUT_DEPTH | GLUT_STENCIL );
     glutInitWindowPosition( 10, 10 );
     glutInitWindowSize( 1200, 800 );
 

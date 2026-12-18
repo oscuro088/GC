@@ -1,13 +1,13 @@
 # CarGL · Checklist de la práctica 2
 
-**13 de 16 apartados obligatorios completos.** Las casillas se marcan cuando se pueden demostrar todos los requisitos del apartado. «Parcial» indica qué funciona y qué falta. La numeración sigue el [enunciado de la práctica](GC___Práctica_2__Programación_con_OpenGL__CarGL.pdf).
+**14 de 16 apartados obligatorios completos.** Las casillas se marcan cuando se pueden demostrar todos los requisitos del apartado. «Parcial» indica qué funciona y qué falta. La numeración sigue el [enunciado de la práctica](GC___Práctica_2__Programación_con_OpenGL__CarGL.pdf).
 
 ## Escena, vehículos y cámaras
 
 - [x] **1.1 · Carga y posicionamiento de modelos.** La ciudad usa ocho modelos 3DS con instancias, posiciones, giros y escalas. Se puede comprobar la distribución de las nueve manzanas en planta.
 - [ ] **1.2 · Vehículo propio, desplazamiento y giro.** Parcial. El Ford permite conducir y girar a la vez. Las ruedas delanteras se orientan según la curva y cada rueda gira según su recorrido. Cada carrocería admite un color RGB independiente. Solo falta sustituir el Ford de ejemplo por un modelo propio para cumplir el PDF.
 - [x] **1.3 · Cámaras.** Libre, aérea y de seguimiento. Las dos últimas siguen al coche seleccionado. La vista cenital usa un vector vertical de pantalla perpendicular a la mirada.
-- [ ] **1.4 · Selección 3D.** Solo se puede elegir el coche desde el panel. Faltan los identificadores en el stencil, el clic ajustado al área de dibujo, el marcador y la sincronización con el panel.
+- [x] **1.4 · Selección 3D.** En planta, pulsa la carrocería o las ruedas de cada coche y comprueba el panel «Seleccion». El stencil guarda el ID visible. El coche elegido tiene un contorno negro. Al pulsar el fondo se deselecciona y la cámara vuelve a libre. Arrastrar la vista conserva la selección.
 - [x] **1.5 · Proyecciones y vistas.** Doce vistas globales, ángulo y reducción editables en la oblicua general y cubo de referencia XYZ. La orientación y la proyección se aplican sin cambiar los modelos.
 - [x] **1.6 · Control con el ratón.** La cámara libre permite rotar, desplazar y escalar la vista, incluidos los gestos con Ctrl para el eje Z.
 
@@ -20,16 +20,16 @@
 
 ## Iluminación, materiales y texturas
 
-- [x] **1.11 · Iluminación especular.** El brillo depende de la normal, la dirección de la luz y la del observador. Elige «COCHE 1» y «Seguimiento». Avanza con ↑ mientras giras con ← o → y observa cómo cambia el reflejo en la caja del vehículo.
+- [x] **1.11 · Iluminación especular.** El brillo depende de la normal, la dirección de la luz y la del observador. Desactiva «Estilo comic», elige «COCHE 1» y «Seguimiento». Avanza con ↑ mientras giras con ← o → y observa cómo cambia el reflejo en la caja del vehículo.
 - [x] **1.12 · Iluminación ambiental.** En «Luces», apaga las tres luces puntuales y varía «Ambiente» entre 0 y 1 para aislar su efecto. El valor inicial es 0,15.
 - [x] **1.13 · Fuentes de luz.** Despliega «Luz 1», «Luz 2» o «Luz 3». Cada luz tiene encendido, intensidad de 0 a 1 y coordenadas X, Y, Z de −100 a 100. Prueba a moverlas de una en una con la vista en planta.
-- [x] **1.14 · Materiales.** La pintura, el caucho, el metal y las superficies mates tienen distinta reflexión difusa, intensidad especular y concentración del brillo. En Phong, mueve una luz sobre el coche y compara la carrocería, las ruedas, las farolas y el suelo.
+- [x] **1.14 · Materiales.** La pintura, el caucho, el metal y las superficies mates tienen distinta reflexión difusa, intensidad especular y concentración del brillo. Con «Estilo comic» desactivado, elige Phong y mueve una luz sobre el coche y compara la carrocería, las ruedas, las farolas y el suelo.
 - [ ] **1.15 · Texturas de color.** El cargador 3DS lee coordenadas UV. Falta comprobar los mapas UV de los modelos, cargar las imágenes y aplicar las texturas en los shaders.
-- [x] **1.16 · Sombreado.** En «Propiedades → Sombreado», alterna entre Plano, Gouraud y Phong con el modo sólido y la cámara de seguimiento. Observa el asfalto bajo el coche naranja. Plano mantiene un color por triángulo, Gouraud interpola los colores de los vértices y Phong calcula la luz en cada fragmento con la normal interpolada y normalizada.
+- [x] **1.16 · Sombreado.** Desactiva «Estilo comic». En «Propiedades → Sombreado», alterna entre Plano, Gouraud y Phong con el modo sólido y la cámara de seguimiento. Observa el asfalto bajo el coche naranja. Plano mantiene un color por triángulo, Gouraud interpola los colores de los vértices y Phong calcula la luz en cada fragmento con la normal interpolada y normalizada.
 
 ## Ampliaciones opcionales
 
-- [ ] **1.17 · Ampliaciones.** Sin ampliaciones verificadas. Este apartado queda fuera del recuento obligatorio.
+- [x] **1.17 · Ampliación propuesta.** «Propiedades → Estilo comic» aplica cuatro bandas de luz al coche seleccionado y a sus ruedas. Al desactivarlo, el contorno del 1.4 sigue visible y se recupera el sombreado general. Su valoración como ampliación corresponde al profesor.
 
 ## Cómo demostrar la conducción
 
