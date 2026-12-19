@@ -2,6 +2,14 @@
 
 Este archivo recoge los cambios realizados con Codex. Añade cada cambio al historial en el mismo commit que lo incorpora, con la fecha y un resumen breve.
 
+## 2026-12-19
+
+### Navegación con el botón central (apartado 1.6)
+
+- En cámara libre, arrastra con el botón central para orbitar alrededor del punto de mira, con Mayús para desplazarlo o con Ctrl para hacer zoom. Cada paso de la rueda multiplica o divide el zoom por 1,2.
+- El botón izquierdo conserva el giro desde la propia cámara y el clic de selección. Siguen disponibles el botón derecho y los controles originales sobre Z.
+- El código cambia únicamente en `Objects.cpp`. La ventana de Windows recibe la rueda sin sustituir el GLUT de la práctica. Se actualizaron la guía rápida y la checklist.
+
 ## 2026-12-18
 
 ### Guía de estudio del zoom

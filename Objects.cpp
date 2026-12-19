@@ -594,6 +594,11 @@ void __fastcall TEscena::RenderObjects(bool reflejo) {
     }
 }
 
+static float DistanciaLibre(float aspecto)
+{
+    return 190.0f * glm::max(1.0f, 1.15f / aspecto);
+}
+
 // Las cámaras del vehículo usan su posición actual. Las vistas libres se
 // orientan siempre con los ejes globales, independientemente de la selección.
 void TEscena::ActualizarCamara()
@@ -619,7 +624,7 @@ void TEscena::ActualizarCamara()
 
     glm::vec3 desplazamiento = glm::make_vec3(view_position);
     if (vista <= ANGULAR_ELEVADA) {
-        desplazamiento.z -= 190.0f * glm::max(1.0f, 1.15f / xy_aspect);
+        desplazamiento.z -= DistanciaLibre(xy_aspect);
         projectionMatrix = glm::perspective(glm::radians(45.0f), xy_aspect, 0.1f, 1000.0f);
     } else {
         // Ajustar el encuadre a las tres manzanas por lado y al área útil de GLUI.
@@ -794,6 +799,30 @@ void controlCallback(int control)
     gui.ControlCallback(control);
 }
 
+static void ZoomLibre(float factor)
+{
+    if (!gui.glui2 || !gui.enable_panel2 || escena.camara != LIBRE)
+        return;
+    escena.scale = glm::clamp(escena.scale * factor, 5.0f, 800.0f);
+    gui.glui2->sync_live();
+    glutPostRedisplay();
+}
+
+#ifdef _WIN32
+// El GLUT clásico del proyecto no ofrece un callback para la rueda.
+static WNDPROC ventanaGLUT;
+static LRESULT CALLBACK Rueda(HWND ventana, UINT mensaje, WPARAM w, LPARAM l)
+{
+    if (mensaje == WM_MOUSEWHEEL) {
+        POINT p = { (short)LOWORD(l), (short)HIWORD(l) };
+        if (WindowFromPoint(p) == ventana)
+            ZoomLibre(std::pow(1.2f, GET_WHEEL_DELTA_WPARAM(w) / float(WHEEL_DELTA)));
+        return 0;
+    }
+    return CallWindowProc(ventanaGLUT, ventana, mensaje, w, l);
+}
+#endif
+
 void __fastcall TGui::Init(int main_window) {
 
     /****************************************************/
@@ -802,6 +831,9 @@ void __fastcall TGui::Init(int main_window) {
     printf( "GLUI version: %3.2f\n", GLUI_Master.get_version() );
 
     window_id = main_window;
+#ifdef _WIN32
+    ventanaGLUT = (WNDPROC)SetWindowLongPtr(WindowFromDC(wglGetCurrentDC()), GWLP_WNDPROC, (LONG_PTR)Rueda);
+#endif
 
     /*** Crea a ventana lateral ***/
     glui = GLUI_Master.create_glui_subwindow( window_id, GLUI_SUBWINDOW_RIGHT );
@@ -1078,20 +1110,24 @@ void __fastcall TGui::Motion(int x, int y)
         memcpy(escena.view_rotate, glm::value_ptr(giro), sizeof(escena.view_rotate));
     }
 
-    const bool ejeZ = (modificadoresVista & GLUT_ACTIVE_CTRL) != 0;
-    if (botonVista == GLUT_RIGHT_BUTTON) {
+    const bool central = botonVista == GLUT_MIDDLE_BUTTON;
+    const bool ctrl = (modificadoresVista & GLUT_ACTIVE_CTRL) != 0;
+    const bool ejeZ = ctrl && !central;
+    if (botonVista == GLUT_RIGHT_BUTTON || (central && ctrl)) {
         const float factor = std::exp(-0.01f * dy);
         if (ejeZ)
             escena.view_scale_z = glm::clamp(escena.view_scale_z * factor, 0.2f, 5.0f);
         else
-            escena.scale = glm::clamp(escena.scale * factor, 5.0f, 800.0f);
+            return ZoomLibre(factor);
     } else if (modificadoresVista & GLUT_ACTIVE_SHIFT) {
         GLint viewport[4];
         glGetIntegerv(GL_VIEWPORT, viewport);
         if (viewport[3] > 0) {
             // En ortográfica la escala de pantalla no depende de la distancia.
-            const float distancia = escena.vista <= ANGULAR_ELEVADA
-                ? glm::max(1.0f, std::fabs(escena.viewMatrix[3][2])) : 1.0f;
+            float distancia = 1.0f;
+            if (escena.vista <= ANGULAR_ELEVADA)
+                distancia = central ? DistanciaLibre(escena.xy_aspect) * escena.view_scale_z
+                                    : glm::max(1.0f, std::fabs(escena.viewMatrix[3][2]));
             const float unidades = 2.0f * distancia / (viewport[3] * escena.projectionMatrix[1][1]);
             // Pasar el arrastre de los ejes de pantalla a los de la vista inicial.
             const glm::vec3 delta = ejeZ ? glm::vec3(0, 0, -dy / escena.view_scale_z) : glm::vec3(dx, -dy, 0);
@@ -1101,15 +1137,29 @@ void __fastcall TGui::Motion(int x, int y)
                 escena.view_position[i] += paso[i];
         }
     } else {
-        const float paso = glm::radians(!ejeZ && escena.vista <= ANGULAR_ELEVADA ? 0.08f : 0.35f);
+        const float paso = glm::radians(!central && !ejeZ && escena.vista <= ANGULAR_ELEVADA ? 0.08f : 0.35f);
+        const glm::mat4 anterior = glm::make_mat4(escena.view_rotate);
         glm::mat4 giro(1.0f);
         if (ejeZ) {
             giro = glm::rotate(giro, dx * paso, glm::vec3(0, 0, 1));
         } else {
+            glm::vec3 vertical(0, 1, 0);
+            if (central) {
+                // Orbitar en horizontal alrededor de la vertical del mundo.
+                escena.ActualizarCamara();
+                vertical = glm::vec3(escena.viewMatrix[1]);
+                vertical.z /= escena.view_scale_z;
+            }
             giro = glm::rotate(giro, dy * paso, glm::vec3(1, 0, 0));
-            giro = glm::rotate(giro, dx * paso, glm::vec3(0, 1, 0));
+            giro = glm::rotate(giro, dx * paso, vertical);
         }
-        giro *= glm::make_mat4(escena.view_rotate);
+        giro *= anterior;
+        if (central && escena.vista <= ANGULAR_ELEVADA) {
+            // Compensar el giro para mantener el punto de mira en el centro.
+            const float distancia = DistanciaLibre(escena.xy_aspect);
+            for (int i = 0; i < 3; ++i)
+                escena.view_position[i] += distancia * (anterior[i][2] - giro[i][2]);
+        }
         memcpy(escena.view_rotate, glm::value_ptr(giro), sizeof(escena.view_rotate));
     }
 
@@ -1121,8 +1171,10 @@ void __fastcall TGui::Motion(int x, int y)
 
 void __fastcall TGui::Mouse(int button, int button_state, int x, int y)
 {
+    if (button_state == GLUT_DOWN && (button == 3 || button == 4))
+        return ZoomLibre(button == 3 ? 1.2f : 1.0f / 1.2f);
     if (button_state == GLUT_DOWN && botonVista < 0 &&
-        (button == GLUT_LEFT_BUTTON || button == GLUT_RIGHT_BUTTON)) {
+        (button == GLUT_LEFT_BUTTON || button == GLUT_MIDDLE_BUTTON || button == GLUT_RIGHT_BUTTON)) {
         botonVista = button;
         // GLUT entrega los modificadores al pulsar el botón.
         modificadoresVista = glutGetModifiers();
