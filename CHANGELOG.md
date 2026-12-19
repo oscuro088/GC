@@ -4,6 +4,10 @@ Este archivo recoge los cambios realizados con Codex. Añade cada cambio al hist
 
 ## 2026-12-19
 
+### Guía de estudio de la órbita
+
+- El apartado 1.6 explica los gestos del botón central, la lectura de la rueda en Windows y el cálculo que mantiene centrado el punto de mira. Se actualizaron los enlaces y los números de línea de la guía y del PDF.
+
 ### Navegación con el botón central (apartado 1.6)
 
 - En cámara libre, arrastra con el botón central para orbitar alrededor del punto de mira, con Mayús para desplazarlo o con Ctrl para hacer zoom. Cada paso de la rueda multiplica o divide el zoom por 1,2.
