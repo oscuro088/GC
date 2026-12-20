@@ -4,6 +4,11 @@ Este archivo recoge los cambios realizados con Codex. Añade cada cambio al hist
 
 ## 2026-12-20
 
+### Guía de estudio de texturas
+
+- Se explica el recorrido desde las UV exportadas por Blender hasta el color del fragmento. El apartado 1.15 incluye ejemplos de carga, filtrado, repetición y aplicación del mapa a cada superficie.
+- Se actualizaron los ejemplos de iluminación y sombreado, los números de línea y los enlaces a la versión del código que incluye las texturas.
+
 ### Texturas del parque, las fachadas y la carretera (apartado 1.15)
 
 - Se ajustaron en Blender las coordenadas UV de `parque.3ds`, `piso.3ds` y `carretera.3ds`. Las ventanas, la cubierta y la acera conservan el color original. Se mantienen las posiciones y el orden de los triángulos.

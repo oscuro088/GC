@@ -1,10 +1,10 @@
 # CarGL · Guía de estudio para el examen
 
-**Práctica 2 de Gráficos por Computador** · 19 de diciembre de 2026 · [Abrir el PDF](GUIA_ESTUDIO.pdf) · [Versión del código estudiada](https://github.com/oscuro088/GC/tree/bac0c3db1d8eda48207e21192ea592a5f57415e3)
+**Práctica 2 de Gráficos por Computador** · 20 de diciembre de 2026 · [Abrir el PDF](GUIA_ESTUDIO.pdf) · [Versión del código estudiada](https://github.com/oscuro088/GC/tree/42140fe673a0811fc4793e8bff1650e61bc01d0f)
 
 Empieza con el ejemplo de iluminación ambiental del [1.12](#tema-12). Tapa el código e intenta reconstruirlo. Después explica qué cambia en pantalla y abre la respuesta de examen para comprobar tu razonamiento. Los fragmentos son extractos literales. Los números de línea son los del archivo enlazado y cada bloque conserva el contexto de su función en el enlace.
 
-**Estado de la práctica.** Hay 14 de 16 apartados obligatorios completos. En 1.2 queda el modelo propio y en 1.15 la aplicación de texturas. El 1.17 es opcional. Para localizar algo rápido, consulta [la guía de líneas](GUIA_CODIGO.txt). Para preparar la demostración, utiliza [la checklist](CHECKLIST.md).
+**Estado de la práctica.** Hay 15 de 16 apartados obligatorios completos. En 1.2 queda el modelo propio. El 1.17 es opcional. Para localizar algo rápido, consulta [la guía de líneas](GUIA_CODIGO.txt). Para preparar la demostración, utiliza [la checklist](CHECKLIST.md).
 
 <a id="indice"></a>
 
@@ -37,7 +37,7 @@ Empieza por una casilla. Localiza la variable que cambia, quién la lee y qué l
 
 ### El arranque de CarGL
 
-[main.cpp · líneas 174–181](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/main.cpp#L174-L181)
+[main.cpp · líneas 174–181](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/main.cpp#L174-L181)
 
 ```cpp
 // Inicializa los valores de OpenGL para esta Aplicación
@@ -55,7 +55,7 @@ GLUI_Master.set_glutKeyboardFunc( Keyboard );
 
 ### Enlazar las dos etapas
 
-[Objects.cpp · líneas 477–485](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L477-L485)
+[Objects.cpp · líneas 523–531](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L523-L531)
 
 ```cpp
 std::vector<GLuint> shaders;
@@ -69,12 +69,12 @@ shaders.push_back(shader.LoadShader("../../Shaders/FragmentShader.glsl", GL_FRAG
 shaderProgram = new Program(shaders);
 ```
 
-- 479–480. La función `iluminar` se compila para dos etapas. Una permite calcular luz por vértice y la otra por fragmento. 481–485. Cada etapa aporta además su propio `main`. `Program.cpp`, líneas 14–39, adjunta los módulos, enlaza y comprueba el resultado.
+- 525–526. La función `iluminar` se compila para dos etapas. Una permite calcular luz por vértice y la otra por fragmento. 527–531. Cada etapa aporta además su propio `main`. `Program.cpp`, líneas 14–39, adjunta los módulos, enlaza y comprueba el resultado.
 - `Shader.cpp`, líneas 7–44, lee y compila cada archivo. Las rutas parten de `bin/Release` o `bin/Debug`. Si falta un módulo, busca el primer mensaje de compilación o enlace en la consola de Debug.
 
 ### Datos que cambian en cada fotograma
 
-[Objects.cpp · líneas 705–709](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L705-L709)
+[Objects.cpp · líneas 761–765](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L761-L765)
 
 ```cpp
 ActualizarCamara();
@@ -84,12 +84,12 @@ glUniform1i(uSombreadoLocation, sombreado);
 glUniform1f(uAmbienteLocation, ambiente);
 ```
 
-- 705. La cámara calcula dos matrices. 706. Se envía la proyección. 707. La inversa de la vista permite reconstruir posiciones del mundo para iluminar. 708–709. Se envían un entero y un decimal.
+- 761. La cámara calcula dos matrices. 762. Se envía la proyección. 763. La inversa de la vista permite reconstruir posiciones del mundo para iluminar. 764–765. Se envían un entero y un decimal.
 - Un atributo varía por vértice. Un `uniform` mantiene su valor durante un dibujo. Un dato `out` del shader de vértices llega al de fragmentos como `in` y normalmente se interpola.
 
 ### Leer el orden de las matrices
 
-[Shaders/VertexShader.glsl · líneas 19–21](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Shaders/VertexShader.glsl#L19-L21)
+[Shaders/VertexShader.glsl · líneas 22–24](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Shaders/VertexShader.glsl#L22-L24)
 
 ```glsl
 v_Vista = u_MVMatrix * a_Position;
@@ -127,7 +127,7 @@ Una palmera se carga una vez y se dibuja en muchos lugares. La malla contiene la
 
 ### Del fichero al búfer de vértices
 
-[Objects.cpp · líneas 198–211](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L198-L211)
+[Objects.cpp · líneas 198–211](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L198-L211)
 
 ```cpp
 if (modelo.vertices < 0) {
@@ -152,7 +152,7 @@ if (modelo.vertices < 0) {
 
 ### Repetir una manzana
 
-[Objects.cpp · líneas 758–768](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L758-L768)
+[Objects.cpp · líneas 814–824](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L814-L824)
 
 ```cpp
 for (int fila = -1; fila <= 1; ++fila) {
@@ -168,12 +168,12 @@ for (int fila = -1; fila <= 1; ++fila) {
         }
 ```
 
-- 758–763. Tres filas por tres columnas producen nueve posiciones. El producto por `pasoManzana` separa sus centros. Solo la pareja (0, 0) elige parque.
-- 764–767. Se suma la posición de cada elemento al centro de la manzana. `CrearObjetoCiudad`, 132–140, guarda traslación y giro. La Y de las farolas se ajusta al pavimento. La fuente se añade una sola vez en la línea 771, fuera del bucle.
+- 814–819. Tres filas por tres columnas producen nueve posiciones. El producto por `pasoManzana` separa sus centros. Solo la pareja (0, 0) elige parque.
+- 820–823. Se suma la posición de cada elemento al centro de la manzana. `CrearObjetoCiudad`, 132–140, guarda traslación y giro. La Y de las farolas se ajusta al pavimento. La fuente se añade una sola vez en la línea 827, fuera del bucle.
 
 ### Dibujar una copia
 
-[Objects.cpp · líneas 349–360](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L349-L360)
+[Objects.cpp · líneas 349–358](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L349-L358)
 
 ```cpp
 modelMatrix = glm::translate(glm::mat4(1.0f), glm::vec3(tx, ty, tz));
@@ -186,13 +186,11 @@ glBindBuffer(GL_ARRAY_BUFFER, bufferCiudad);
 glVertexAttribPointer(escena.aPositionLocation, POSITION_COMPONENT_COUNT, GL_FLOAT, false, STRIDE, 0);
 glVertexAttribPointer(escena.aNormalLocation, NORMAL_COMPONENT_COUNT, GL_FLOAT, false, STRIDE,
                       reinterpret_cast<const void*>(POSITION_COMPONENT_COUNT * sizeof(float)));
-glDrawArrays(GL_TRIANGLES, 0, num_vertices0);
-glBindBuffer(GL_ARRAY_BUFFER, 0);
 ```
 
 - 349–353. GLM construye `T · R`. Primero rota el vértice local y después lo traslada. Al multiplicar por la vista se obtiene ModelView. Se envían esa matriz y el color.
-- 355–358. Los dos atributos leen el mismo VBO. La posición empieza en el byte 0 y la normal tras tres floats, en el byte 12. Ambos saltan 32 bytes para llegar al siguiente vértice.
-- 359–360. Cada grupo de tres vértices forma un triángulo. Se desvincula el VBO porque el coche usa punteros a memoria de la CPU.
+- 355–358. Posición y normal leen el mismo VBO. La posición empieza en el byte 0 y la normal tras tres floats, en el byte 12. Ambos saltan 32 bytes para llegar al siguiente vértice.
+- El apartado 1.15 conecta las UV antes del dibujo. En la línea 374, `glDrawArrays` forma un triángulo por cada grupo de tres vértices. La línea 380 desvincula el VBO porque el coche usa punteros a memoria de la CPU.
 
 > **Prueba práctica**<br>
 > Selecciona planta. Cuenta cuatro trozos de carretera, nueve bases, 30 elementos por manzana y una fuente. En total son 284 objetos, además de los dos coches.
@@ -217,7 +215,7 @@ El Ford avanza por arcos. Las ruedas interiores y exteriores recorren distancias
 
 ### Combinar dos teclas
 
-[main.cpp · líneas 141–152](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/main.cpp#L141-L152)
+[main.cpp · líneas 141–152](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/main.cpp#L141-L152)
 
 ```cpp
 void Idle()
@@ -240,7 +238,7 @@ void Idle()
 
 ### Calcular el arco del eje trasero
 
-[Objects.cpp · líneas 242–253](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L242-L253)
+[Objects.cpp · líneas 242–253](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L242-L253)
 
 ```cpp
 const float paso = 100.0f * dt;
@@ -263,7 +261,7 @@ ry = std::fmod(ry + glm::degrees(2 * medioGiro), 360.0f);
 
 ### Dirección de Ackermann y rodamiento
 
-[Objects.cpp · líneas 256–262](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L256-L262)
+[Objects.cpp · líneas 256–262](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L256-L262)
 
 ```cpp
 for (int i = 0; i < 4; ++i) {
@@ -281,7 +279,7 @@ for (int i = 0; i < 4; ++i) {
 
 ### Establecer la transformación del coche
 
-[Objects.cpp · líneas 265–271](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L265-L271)
+[Objects.cpp · líneas 265–271](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L265-L271)
 
 ```cpp
 glm::mat4 TPrimitiva::MatrizCoche() const
@@ -297,7 +295,7 @@ glm::mat4 TPrimitiva::MatrizCoche() const
 
 ### Heredar el giro una vez
 
-[Objects.cpp · líneas 390–399](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L390-L399)
+[Objects.cpp · líneas 410–419](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L410-L419)
 
 ```cpp
 for (int i = 0; i < 4; ++i) {
@@ -312,12 +310,12 @@ for (int i = 0; i < 4; ++i) {
     glDrawArrays(GL_TRIANGLES, 0, num_vertices1);
 ```
 
-- 391–395. Se parte de `coche`, se coloca la rueda y se añaden orientación local en Y y rodamiento en X. El giro fijo en Z adapta una de las caras del modelo al lado opuesto.
-- 397–399. Se antepone la vista, se sube la matriz y se dibuja. Reaplicar `ry` a la rueda duplicaría la rotación que ya contiene `coche`.
+- 411–415. Se parte de `coche`, se coloca la rueda y se añaden orientación local en Y y rodamiento en X. El giro fijo en Z adapta una de las caras del modelo al lado opuesto.
+- 417–419. Se antepone la vista, se sube la matriz y se dibuja. Reaplicar `ry` a la rueda duplicaría la rotación que ya contiene `coche`.
 
 ### Personalizar cada carrocería
 
-[Objects.cpp · líneas 855–861](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L855-L861)
+[Objects.cpp · líneas 911–917](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L911-L917)
 
 ```cpp
 for (int i = 0; i < escena.num_cars; ++i) {
@@ -354,7 +352,7 @@ Las cámaras que siguen al conductor necesitan el centro del vehículo y la dire
 
 ### Elegir la cámara
 
-[Objects.cpp · líneas 863–867](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L863-L867)
+[Objects.cpp · líneas 919–923](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L919-L923)
 
 ```cpp
 GLUI_Panel *panelVista = new GLUI_Panel(glui, "Camara y proyeccion");
@@ -364,11 +362,11 @@ camara->add_item(AEREA, "Aerea");
 camara->add_item(SEGUIMIENTO, "Seguimiento");
 ```
 
-- La lista escribe en `escena.camara`. `CAMARA_ID`, líneas 1027–1037, elige el primer coche si se solicita seguimiento o vista aérea sin selección. Si no existen coches, mantiene la cámara libre.
+- La lista escribe en `escena.camara`. `CAMARA_ID`, líneas 1084–1094, elige el primer coche si se solicita seguimiento o vista aérea sin selección. Si no existen coches, mantiene la cámara libre.
 
 ### Construir la vista con lookAt
 
-[Objects.cpp · líneas 606–622](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L606-L622)
+[Objects.cpp · líneas 662–678](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L662-L678)
 
 ```cpp
 const glm::vec3 vertical(0, 1, 0);
@@ -390,14 +388,14 @@ if (camara != LIBRE && car) {
     return;
 ```
 
-- 606–609. El eje vertical del mundo es +Y. En la vista cenital se utiliza −Z como arriba de pantalla. `GetCar` busca el ID y se comprueba el puntero antes de acceder al coche.
-- 610–612. `centro` es un punto con W igual a 1, por lo que incluye la traslación. La columna 2 de la matriz da la dirección local +Z transformada, sin sumar la posición.
-- 613–616. `lookAt(ojo, objetivo, arriba)` sitúa la cámara aérea 22 unidades encima. La de seguimiento se coloca 9 detrás y 4 arriba, y mira un poco por delante del centro.
-- 620–622. Las dos usan perspectiva de 50°. El plano cercano en seguimiento está a 5,8 para recortar geometría muy próxima. El retorno evita aplicar después los ajustes de la vista libre.
+- 662–665. El eje vertical del mundo es +Y. En la vista cenital se utiliza −Z como arriba de pantalla. `GetCar` busca el ID y se comprueba el puntero antes de acceder al coche.
+- 666–668. `centro` es un punto con W igual a 1, por lo que incluye la traslación. La columna 2 de la matriz da la dirección local +Z transformada, sin sumar la posición.
+- 669–672. `lookAt(ojo, objetivo, arriba)` sitúa la cámara aérea 22 unidades encima. La de seguimiento se coloca 9 detrás y 4 arriba, y mira un poco por delante del centro.
+- 676–678. Las dos usan perspectiva de 50°. El plano cercano en seguimiento está a 5,8 para recortar geometría muy próxima. El retorno evita aplicar después los ajustes de la vista libre.
 
 ### Girar y hacer zoom desde el encuadre actual
 
-[Objects.cpp · líneas 646–654](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L646-L654)
+[Objects.cpp · líneas 702–710](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L702-L710)
 
 ```cpp
 const float zoom = glm::clamp(scale, 5.0f, 800.0f) / 100.0f;
@@ -411,9 +409,9 @@ viewMatrix *= glm::lookAt(glm::vec3(0), -vistas[vista].desde, vista == PLANTA ? 
 viewMatrix = glm::translate(viewMatrix, glm::vec3(0, -5, 0));
 ```
 
-- 646–647. Se convierte el porcentaje en un factor de zoom entre 0,05 y 8. La escala multiplica la proyección por la izquierda, así que actúa después de proyectar. Solo amplía X e Y. El centro (0, 0) queda fijo. Al pasar del 100 % al 200 %, un detalle situado 20 píxeles a la derecha del centro pasa a estar a 40.
-- 653–654. Se ajusta la altura y se orienta la vista inicial. En planta se usa el norte como dirección superior. La posición de los modelos se conserva.
-- 650–652. GLM añade cada matriz por la derecha. El producto es `S_z · R · T`. La traslación T lleva al observador al origen antes de que R cambie la dirección de la mirada. La escala Z se aplica al final.
+- 702–703. Se convierte el porcentaje en un factor de zoom entre 0,05 y 8. La escala multiplica la proyección por la izquierda, así que actúa después de proyectar. Solo amplía X e Y. El centro (0, 0) queda fijo. Al pasar del 100 % al 200 %, un detalle situado 20 píxeles a la derecha del centro pasa a estar a 40.
+- 709–710. Se ajusta la altura y se orienta la vista inicial. En planta se usa el norte como dirección superior. La posición de los modelos se conserva.
+- 706–708. GLM añade cada matriz por la derecha. El producto es `S_z · R · T`. La traslación T lleva al observador al origen antes de que R cambie la dirección de la mirada. La escala Z se aplica al final.
 - Prueba mental. En coordenadas de la vista inicial, si el ojo está en (0, 0, 190), T resta 190 en Z. R recibe (0, 0, 0), que sigue en el origen para cualquier ángulo. En el orden `T · R` se giraba la escena alrededor del centro y se percibía una órbita.
 - Compara `glm::inverse(viewMatrix)[3]` antes y después del giro con el botón izquierdo. Sus tres primeras componentes indican la posición del observador y deben coincidir salvo pequeños errores de redondeo. Con el botón central cambia la posición del observador para conservar el punto de mira, como se explica en el 1.6.
 
@@ -440,17 +438,17 @@ El color muestra la escena al usuario. El stencil guarda un número por píxel p
 
 ### Reservar los búferes
 
-[main.cpp · línea 168](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/main.cpp#L168)
+[main.cpp · línea 168](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/main.cpp#L168)
 
 ```cpp
 glutInitDisplayMode( GLUT_RGBA | GLUT_DOUBLE | GLUT_DEPTH | GLUT_STENCIL );
 ```
 
-- `GLUT_DOUBLE` permite preparar la siguiente imagen mientras se muestra la anterior. `GLUT_DEPTH` permite comparar distancias. `GLUT_STENCIL` reserva espacio para los identificadores. Se pide una muestra por píxel para la lectura. Al empezar cada imagen, `Objects.cpp`, línea 696, borra los tres búferes.
+- `GLUT_DOUBLE` permite preparar la siguiente imagen mientras se muestra la anterior. `GLUT_DEPTH` permite comparar distancias. `GLUT_STENCIL` reserva espacio para los identificadores. Se pide una muestra por píxel para la lectura. Al empezar cada imagen, `Objects.cpp`, línea 752, borra los tres búferes.
 
 ### Distinguir un clic de un arrastre
 
-[Objects.cpp · líneas 1184–1188](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L1184-L1188)
+[Objects.cpp · líneas 1241–1245](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L1241-L1245)
 
 ```cpp
 } else if (button_state == GLUT_UP && button == botonVista) {
@@ -464,7 +462,7 @@ glutInitDisplayMode( GLUT_RGBA | GLUT_DOUBLE | GLUT_DEPTH | GLUT_STENCIL );
 
 ### Convertir las coordenadas
 
-[Objects.cpp · líneas 735–746](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L735-L746)
+[Objects.cpp · líneas 791–802](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L791-L802)
 
 ```cpp
 void __fastcall TEscena::Pick3D(int mouse_x, int mouse_y)
@@ -481,14 +479,14 @@ void __fastcall TEscena::Pick3D(int mouse_x, int mouse_y)
 }
 ```
 
-- 737–738. `GL_VIEWPORT` devuelve X, Y, anchura y altura del rectángulo de dibujo. Sus dos primeros valores pueden ser distintos de cero por los paneles.
-- 740. GLUT cuenta filas desde arriba y OpenGL desde abajo. En una ventana de 800 píxeles, el clic (250, 199) corresponde a (250, 600). El −1 convierte la fila superior en 799.
-- 741–742. Para un viewport (20, 80, 900, 700) se admiten 20 ≤ X < 920 y 80 ≤ Y < 780. El ejemplo entra. Un clic con Y de OpenGL igual a 50 se descarta. La lectura usa coordenadas de ventana, así que no se vuelven a restar los márgenes.
-- 743–745. Se guarda la petición para el siguiente dibujo y se solicita el repintado. `clicX = -1` significa que no hay lectura pendiente.
+- 793–794. `GL_VIEWPORT` devuelve X, Y, anchura y altura del rectángulo de dibujo. Sus dos primeros valores pueden ser distintos de cero por los paneles.
+- 796. GLUT cuenta filas desde arriba y OpenGL desde abajo. En una ventana de 800 píxeles, el clic (250, 199) corresponde a (250, 600). El −1 convierte la fila superior en 799.
+- 797–798. Para un viewport (20, 80, 900, 700) se admiten 20 ≤ X < 920 y 80 ≤ Y < 780. El ejemplo entra. Un clic con Y de OpenGL igual a 50 se descarta. La lectura usa coordenadas de ventana, así que no se vuelven a restar los márgenes.
+- 799–801. Se guarda la petición para el siguiente dibujo y se solicita el repintado. `clicX = -1` significa que no hay lectura pendiente.
 
 ### Escribir el ID visible
 
-[Objects.cpp · líneas 563–571](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L563-L571)
+[Objects.cpp · líneas 619–627](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L619-L627)
 
 ```cpp
 // El fondo conserva el ID 0. Solo se escribe el ID si pasa la profundidad.
@@ -502,14 +500,14 @@ for (int i = 0; i < num_cars; ++i) {
 }
 ```
 
-- La ciudad se dibujó antes, en 716. En el bucle, cada coche lleva su propio ID, asignado en 773 y 777. Las ruedas y la chapa se dibujan dentro de la misma llamada y heredan ese ID.
-- 564–565. Los parámetros de `glStencilOp` dicen qué hacer al fallar stencil, al fallar profundidad y al superar ambas pruebas. Los dos `KEEP` conservan el valor. `REPLACE` escribe la referencia del coche.
-- 568. `GL_ALWAYS` deja pasar la prueba de stencil. `0xFF` incluye los ocho bits bajos. Con la profundidad activa, un coche detrás de una fachada falla la prueba de profundidad y deja el ID inicial.
-- 569–570. La condición elige CEL solo para el seleccionado si está activo el efecto. El resto recibe el modo general. Este cambio de color se puede quitar sin alterar los identificadores.
+- La ciudad se dibujó antes, en 772. En el bucle, cada coche lleva su propio ID, asignado en 829 y 833. Las ruedas y la chapa se dibujan dentro de la misma llamada y heredan ese ID.
+- 620–621. Los parámetros de `glStencilOp` dicen qué hacer al fallar stencil, al fallar profundidad y al superar ambas pruebas. Los dos `KEEP` conservan el valor. `REPLACE` escribe la referencia del coche.
+- 624. `GL_ALWAYS` deja pasar la prueba de stencil. `0xFF` incluye los ocho bits bajos. Con la profundidad activa, un coche detrás de una fachada falla la prueba de profundidad y deja el ID inicial.
+- 625–626. La condición elige CEL solo para el seleccionado si está activo el efecto. El resto recibe el modo general. Este cambio de color se puede quitar sin alterar los identificadores.
 
 ### Dibujar el marcador
 
-[Objects.cpp · líneas 574–584](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L574-L584)
+[Objects.cpp · líneas 630–640](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L630-L640)
 
 ```cpp
 glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
@@ -525,13 +523,13 @@ glDisable(GL_STENCIL_TEST);
 glUniform1i(uSombreadoLocation, sombreado);
 ```
 
-- 574–577. Se conserva el stencil en los tres casos y se permite dibujar solo donde vale cero. Así la segunda pasada respeta tanto el interior del seleccionado como los demás coches.
-- 578–581. Se suspende la escritura de profundidad. Si estaba activa, la comparación de profundidad sigue funcionando. La pasada CONTORNO expande la silueta y pinta negro. Después se vuelve a permitir escribir profundidad.
-- 583–584. Se desactiva stencil y se recupera el sombreado general. En 1.17 se explica el desplazamiento del shader. El borde exterior es decorativo y conserva el ID cero.
+- 630–633. Se conserva el stencil en los tres casos y se permite dibujar solo donde vale cero. Así la segunda pasada respeta tanto el interior del seleccionado como los demás coches.
+- 634–637. Se suspende la escritura de profundidad. Si estaba activa, la comparación de profundidad sigue funcionando. La pasada CONTORNO expande la silueta y pinta negro. Después se vuelve a permitir escribir profundidad.
+- 639–640. Se desactiva stencil y se recupera el sombreado general. En 1.17 se explica el desplazamiento del shader. El borde exterior es decorativo y conserva el ID cero.
 
 ### Leer exactamente un píxel
 
-[Objects.cpp · líneas 723–731](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L723-L731)
+[Objects.cpp · líneas 779–787](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L779-L787)
 
 ```cpp
 if (clicX >= 0) {
@@ -545,12 +543,12 @@ if (clicX >= 0) {
 glutSwapBuffers();
 ```
 
-- 723–726. Con un clic pendiente se lee un rectángulo de 1 × 1 antes de intercambiar los búferes. `GL_STENCIL_INDEX` elige el dato, `GL_UNSIGNED_BYTE` el formato de salida. Se consume el clic una sola vez.
-- 727–731. Se valida el ID con `GetCar`. Un ID inexistente se convierte en cero. Se llama al mismo controlador que usa el panel y se solicita otro dibujo para ver la nueva selección.
+- 779–782. Con un clic pendiente se lee un rectángulo de 1 × 1 antes de intercambiar los búferes. `GL_STENCIL_INDEX` elige el dato, `GL_UNSIGNED_BYTE` el formato de salida. Se consume el clic una sola vez.
+- 783–787. Se valida el ID con `GetCar`. Un ID inexistente se convierte en cero. Se llama al mismo controlador que usa el panel y se solicita otro dibujo para ver la nueva selección.
 
 ### Sincronizar las dos formas de seleccionar
 
-[Objects.cpp · líneas 1039–1046](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L1039-L1046)
+[Objects.cpp · líneas 1096–1103](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L1096-L1103)
 
 ```cpp
 case SEL_ID: {
@@ -563,7 +561,7 @@ case SEL_ID: {
 }
 ```
 
-- El grupo de botones, 845–851, comparte `gui.sel`. `SEL_ID` copia ese valor a la escena, devuelve la cámara a libre si se pulsa el fondo, sincroniza GLUI y revisa qué controles deben estar disponibles.
+- El grupo de botones, 901–907, comparte `gui.sel`. `SEL_ID` copia ese valor a la escena, devuelve la cámara a libre si se pulsa el fondo, sincroniza GLUI y revisa qué controles deben estar disponibles.
 
 > **Prueba práctica**<br>
 > En planta, pulsa ambos coches y el fondo. Repite con otro tamaño de ventana. Prueba después a arrastrar sin cambiar de selección y a pulsar una rueda con la carrocería oculta.
@@ -588,7 +586,7 @@ La dirección de observación y la forma de proyectar son decisiones distintas. 
 
 ### Definir las direcciones globales
 
-[Objects.cpp · líneas 57–70](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L57-L70)
+[Objects.cpp · líneas 57–70](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L57-L70)
 
 ```cpp
 const VistaGlobal vistas[] = {
@@ -609,11 +607,11 @@ const VistaGlobal vistas[] = {
 
 - 58–60. En las perspectivas frontal, angular horizontal y elevada, uno, dos o tres ejes globales tienen componente en la dirección de la mirada. De ahí salen los puntos de fuga de referencia.
 - 61–63. Planta, alzado y perfil miran desde +Y, +Z y +X. 64–66. En las axonometrías se igualan tres, dos o ninguna de las magnitudes de la dirección para producir las reducciones isométrica, dimétrica y trimétrica.
-- 67–69. Las oblicuas comparten el frente. Las distingue una cizalla en la proyección. El selector de 869–880 conserva el orden de esta tabla. El cambio de vista reinicia los ajustes manuales en 1012–1025.
+- 67–69. Las oblicuas comparten el frente. Las distingue una cizalla en la proyección. El selector de 925–936 conserva el orden de esta tabla. El cambio de vista reinicia los ajustes manuales en 1069–1082.
 
 ### Elegir perspectiva o proyección paralela
 
-[Objects.cpp · líneas 625–632](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L625-L632)
+[Objects.cpp · líneas 681–688](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L681-L688)
 
 ```cpp
 glm::vec3 desplazamiento = glm::make_vec3(view_position);
@@ -626,12 +624,12 @@ if (vista <= ANGULAR_ELEVADA) {
     glm::mat4 cizalla(1.0f);
 ```
 
-- 626–628. Las tres primeras vistas usan perspectiva de 45°. Se modifica la distancia para encuadrar la ciudad y se conserva la relación de aspecto. Los planos cercano y lejano limitan el volumen visible.
-- 631–632. Para las demás se calcula un semialto y se inicializa la cizalla a identidad. Así las vistas principales y axonométricas pasan directamente a `ortho`.
+- 682–684. Las tres primeras vistas usan perspectiva de 45°. Se modifica la distancia para encuadrar la ciudad y se conserva la relación de aspecto. Los planos cercano y lejano limitan el volumen visible.
+- 687–688. Para las demás se calcula un semialto y se inicializa la cizalla a identidad. Así las vistas principales y axonométricas pasan directamente a `ortho`.
 
 ### Proyectar la profundidad sobre X e Y
 
-[Objects.cpp · líneas 633–644](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L633-L644)
+[Objects.cpp · líneas 689–700](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L689-L700)
 
 ```cpp
 if (vista >= CABALLERA) {
@@ -648,13 +646,13 @@ const float semiancho = semialto * xy_aspect;
 projectionMatrix = glm::ortho(-semiancho, semiancho, -semialto, semialto, -1000.0f, 1000.0f) * cizalla;
 ```
 
-- 634–635. Caballera utiliza 45° y k = 1. Cabinet usa 45° y k = 0,5. En la general, los dos valores proceden del panel. Se convierten grados en radianes antes de usar seno y coseno.
-- 638–639. GLM indexa por columna y después por fila. Estas entradas suman a X e Y las cantidades `−Z · k · cos(ángulo)` y `−Z · k · sin(ángulo)`. Un segmento de profundidad 10 proyecta una longitud de 5 en Cabinet antes de la escala ortográfica.
-- 643–644. `ortho · cizalla` aplica la cizalla primero. La anchura se obtiene a partir del semialto y la relación de aspecto. El zoom se aplica en 646–647, una vez incorporada la cizalla.
+- 690–691. Caballera utiliza 45° y k = 1. Cabinet usa 45° y k = 0,5. En la general, los dos valores proceden del panel. Se convierten grados en radianes antes de usar seno y coseno.
+- 694–695. GLM indexa por columna y después por fila. Estas entradas suman a X e Y las cantidades `−Z · k · cos(ángulo)` y `−Z · k · sin(ángulo)`. Un segmento de profundidad 10 proyecta una longitud de 5 en Cabinet antes de la escala ortográfica.
+- 699–700. `ortho · cizalla` aplica la cizalla primero. La anchura se obtiene a partir del semialto y la relación de aspecto. El zoom se aplica en 702–703, una vez incorporada la cizalla.
 
 ### Verificar con el cubo
 
-[Objects.cpp · líneas 674–688](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L674-L688)
+[Objects.cpp · líneas 730–744](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L730-L744)
 
 ```cpp
 glDisable(GL_DEPTH_TEST);
@@ -674,7 +672,7 @@ if (profundidad)
     glEnable(GL_DEPTH_TEST);
 ```
 
-- `RenderReferencia` guarda el estado de profundidad en 673, superpone las aristas y usa `u_Referencia` para mostrar colores fijos. Cada eje consume ocho vértices, cuatro segmentos. Al terminar restablece el grosor, la normal, el uniform y la profundidad.
+- `RenderReferencia` guarda el estado de profundidad en 729, superpone las aristas y usa `u_Referencia` para mostrar colores fijos. Cada eje consume ocho vértices, cuatro segmentos. Al terminar restablece el grosor, la normal, el uniform y la profundidad.
 
 > **Prueba práctica**<br>
 > Activa el cubo. Compara los grupos de aristas que convergen en las perspectivas y la longitud de las aristas azules en Cabinet y caballera.
@@ -699,7 +697,7 @@ En «Libre», activa «Permitir Movimiento». El botón izquierdo gira desde la 
 
 ### Reconocer el gesto al pulsar
 
-[Objects.cpp · líneas 1174–1183](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L1174-L1183)
+[Objects.cpp · líneas 1231–1240](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L1231-L1240)
 
 ```cpp
 if (button_state == GLUT_DOWN && (button == 3 || button == 4))
@@ -714,12 +712,12 @@ if (button_state == GLUT_DOWN && botonVista < 0 &&
     escena.last_y = y;
 ```
 
-- 1174–1175. Algunas versiones de GLUT envían el giro de la rueda como botones 3 y 4. Se procesa solo la pulsación para que cada paso se cuente una vez. La versión de Windows de la práctica recibe la rueda también por la vía explicada más adelante.
-- 1176–1183. Se guarda un único botón, las teclas modificadoras y la posición inicial. `movioVista` empieza a falso. Al soltar, solo un clic izquierdo sin movimiento puede seleccionar un coche, como en el 1.4. `main.cpp`, 185–186, conecta Mouse y Motion con GLUT.
+- 1231–1232. Algunas versiones de GLUT envían el giro de la rueda como botones 3 y 4. Se procesa solo la pulsación para que cada paso se cuente una vez. La versión de Windows de la práctica recibe la rueda también por la vía explicada más adelante.
+- 1233–1240. Se guarda un único botón, las teclas modificadoras y la posición inicial. `movioVista` empieza a falso. Al soltar, solo un clic izquierdo sin movimiento puede seleccionar un coche, como en el 1.4. `main.cpp`, 185–186, conecta Mouse y Motion con GLUT.
 
 ### Medir el desplazamiento
 
-[Objects.cpp · líneas 1094–1104](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L1094-L1104)
+[Objects.cpp · líneas 1151–1161](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L1151-L1161)
 
 ```cpp
 const int dx = x - escena.last_x;
@@ -735,12 +733,12 @@ if (!enable_panel2 || escena.camara != LIBRE)
     return;
 ```
 
-- 1094–1099. La resta con la posición anterior da un incremento. Se guarda la nueva posición para evitar que el siguiente evento vuelva a incluir el mismo desplazamiento.
-- 1101–1104. El primer movimiento anula el clic incluso si la cámara está en seguimiento. Solo se modifica manualmente la vista libre con movimiento permitido. En 1106–1111 se detiene la inercia del control conservando su matriz.
+- 1151–1156. La resta con la posición anterior da un incremento. Se guarda la nueva posición para evitar que el siguiente evento vuelva a incluir el mismo desplazamiento.
+- 1158–1161. El primer movimiento anula el clic incluso si la cámara está en seguimiento. Solo se modifica manualmente la vista libre con movimiento permitido. En 1163–1168 se detiene la inercia del control conservando su matriz.
 
 ### Decidir entre zoom y escala en profundidad
 
-[Objects.cpp · líneas 1113–1122](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L1113-L1122)
+[Objects.cpp · líneas 1170–1179](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L1170-L1179)
 
 ```cpp
 const bool central = botonVista == GLUT_MIDDLE_BUTTON;
@@ -755,12 +753,12 @@ if (botonVista == GLUT_RIGHT_BUTTON || (central && ctrl)) {
 } else if (modificadoresVista & GLUT_ACTIVE_SHIFT) {
 ```
 
-- 1113–1116. Ctrl y el botón central activan el zoom continuo. El botón derecho conserva su función original. Con Ctrl y el derecho, `ejeZ` es verdadero y solo se escala la profundidad.
-- 1117–1121. El factor exponencial es positivo. Con `dy = −10` vale aproximadamente 1,105. Deshacer el movimiento aplica el factor inverso.
+- 1170–1173. Ctrl y el botón central activan el zoom continuo. El botón derecho conserva su función original. Con Ctrl y el derecho, `ejeZ` es verdadero y solo se escala la profundidad.
+- 1174–1178. El factor exponencial es positivo. Con `dy = −10` vale aproximadamente 1,105. Deshacer el movimiento aplica el factor inverso.
 
 ### Compartir el zoom entre la rueda y el arrastre
 
-[Objects.cpp · líneas 802–809](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L802-L809)
+[Objects.cpp · líneas 858–865](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L858-L865)
 
 ```cpp
 static void ZoomLibre(float factor)
@@ -773,11 +771,11 @@ static void ZoomLibre(float factor)
 }
 ```
 
-- Se comprueba que existe el panel, que permite el movimiento y que la cámara es libre. `clamp` limita el porcentaje al intervalo de 5 a 800. Se sincroniza GLUI y se solicita un nuevo fotograma. En 646–647 la escala de la proyección mantiene fijo el centro de la imagen.
+- Se comprueba que existe el panel, que permite el movimiento y que la cámara es libre. `clamp` limita el porcentaje al intervalo de 5 a 800. Se sincroniza GLUI y se solicita un nuevo fotograma. En 702–703 la escala de la proyección mantiene fijo el centro de la imagen.
 
 ### Recibir la rueda en Windows
 
-[Objects.cpp · líneas 813–823](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L813-L823)
+[Objects.cpp · líneas 869–879](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L869-L879)
 
 ```cpp
 static WNDPROC ventanaGLUT;
@@ -793,12 +791,12 @@ static LRESULT CALLBACK Rueda(HWND ventana, UINT mensaje, WPARAM w, LPARAM l)
 }
 ```
 
-- El GLUT clásico carece de una función específica para la rueda. En 834–836 se registra `Rueda` en la ventana principal y se guarda el procedimiento de GLUT. `CallWindowProc` le devuelve los demás mensajes.
+- El GLUT clásico carece de una función específica para la rueda. En 890–892 se registra `Rueda` en la ventana principal y se guarda el procedimiento de GLUT. `CallWindowProc` le devuelve los demás mensajes.
 - Con `WM_MOUSEWHEEL` se obtiene la posición en pantalla y se verifica que el puntero esté sobre la escena. Un paso adelante da `1,2` y uno atrás `1 / 1,2`. El exponente admite pasos parciales. El retorno evita aplicar dos veces el mismo evento.
 
 ### Desplazar el punto de mira con Mayús
 
-[Objects.cpp · líneas 1127–1137](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L1127-L1137)
+[Objects.cpp · líneas 1184–1194](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L1184-L1194)
 
 ```cpp
 float distancia = 1.0f;
@@ -814,13 +812,13 @@ for (int i = 0; i < 3; ++i)
     escena.view_position[i] += paso[i];
 ```
 
-- 1127–1131. En perspectiva, el botón central usa la distancia de órbita ajustada por la escala Z. El izquierdo usa la profundidad del origen. En proyección paralela el tamaño en pantalla es independiente de la distancia.
-- 1132–1133. El arrastre se expresa en los ejes de la pantalla. Se invierte Y porque el ratón cuenta hacia abajo. Con Mayús + Ctrl e izquierdo, solo se modifica Z para avanzar o retroceder en perspectiva.
-- 1134–1137. La traspuesta de una rotación es su inversa. Convierte el desplazamiento a los ejes de la vista inicial. Al dibujar, el giro lo devuelve a la dirección del arrastre. Tras girar 90°, un arrastre horizontal sigue desplazando la imagen horizontalmente.
+- 1184–1188. En perspectiva, el botón central usa la distancia de órbita ajustada por la escala Z. El izquierdo usa la profundidad del origen. En proyección paralela el tamaño en pantalla es independiente de la distancia.
+- 1189–1190. El arrastre se expresa en los ejes de la pantalla. Se invierte Y porque el ratón cuenta hacia abajo. Con Mayús + Ctrl e izquierdo, solo se modifica Z para avanzar o retroceder en perspectiva.
+- 1191–1194. La traspuesta de una rotación es su inversa. Convierte el desplazamiento a los ejes de la vista inicial. Al dibujar, el giro lo devuelve a la dirección del arrastre. Tras girar 90°, un arrastre horizontal sigue desplazando la imagen horizontalmente.
 
 ### Elegir los ejes de giro
 
-[Objects.cpp · líneas 1140–1156](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L1140-L1156)
+[Objects.cpp · líneas 1197–1213](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L1197-L1213)
 
 ```cpp
 const float paso = glm::radians(!central && !ejeZ && escena.vista <= ANGULAR_ELEVADA ? 0.08f : 0.35f);
@@ -842,13 +840,13 @@ if (ejeZ) {
 giro *= anterior;
 ```
 
-- 1140–1144. El giro izquierdo en perspectiva usa 0,08° por píxel. Los demás usan 0,35°. Se guarda la orientación anterior y se inicia la nueva rotación con la identidad. Ctrl e izquierdo giran sobre Z.
-- 1146–1152. El izquierdo usa la vertical de la cámara. El central usa la vertical del mundo. En GLM, la columna 1 expresa el eje Y del mundo en coordenadas de vista. Dividir Z por su escala elimina la deformación de ese eje.
-- 1153–1156. El movimiento vertical inclina la mirada alrededor del eje X de la cámara. El horizontal gira alrededor de la vertical elegida. Se combina el cambio con la orientación anterior.
+- 1197–1201. El giro izquierdo en perspectiva usa 0,08° por píxel. Los demás usan 0,35°. Se guarda la orientación anterior y se inicia la nueva rotación con la identidad. Ctrl e izquierdo giran sobre Z.
+- 1203–1209. El izquierdo usa la vertical de la cámara. El central usa la vertical del mundo. En GLM, la columna 1 expresa el eje Y del mundo en coordenadas de vista. Dividir Z por su escala elimina la deformación de ese eje.
+- 1210–1213. El movimiento vertical inclina la mirada alrededor del eje X de la cámara. El horizontal gira alrededor de la vertical elegida. Se combina el cambio con la orientación anterior.
 
 ### Orbitar sin perder el punto de mira
 
-[Objects.cpp · líneas 1157–1167](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L1157-L1167)
+[Objects.cpp · líneas 1214–1224](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L1214-L1224)
 
 ```cpp
     if (central && escena.vista <= ANGULAR_ELEVADA) {
@@ -864,9 +862,9 @@ glui2->sync_live();
 glutPostRedisplay();
 ```
 
-- 1157–1159. Solo se compensa la posición con el botón central en perspectiva. `DistanciaLibre`, líneas 597–600, devuelve el mismo radio usado para encuadrar la ciudad en la línea 627. En proyección paralela se gira alrededor del centro del plano de referencia.
-- 1160–1161. En GLM el primer índice es la columna. Los tres valores `[i][2]` forman la fila Z de la rotación, que señala hacia atrás. La diferencia de direcciones multiplicada por el radio corrige la traslación de la vista. Así la cámara describe un arco mientras el punto de mira permanece centrado.
-- 1163–1167. Se guarda la orientación, se sincroniza el panel y se redibuja. El punto de mira es geométrico. Mayús y el botón central permiten desplazarlo. Hacer clic en un coche solo cambia la selección.
+- 1214–1216. Solo se compensa la posición con el botón central en perspectiva. `DistanciaLibre`, líneas 653–656, devuelve el mismo radio usado para encuadrar la ciudad en la línea 683. En proyección paralela se gira alrededor del centro del plano de referencia.
+- 1217–1218. En GLM el primer índice es la columna. Los tres valores `[i][2]` forman la fila Z de la rotación, que señala hacia atrás. La diferencia de direcciones multiplicada por el radio corrige la traslación de la vista. Así la cámara describe un arco mientras el punto de mira permanece centrado.
+- 1220–1224. Se guarda la orientación, se sincroniza el panel y se redibuja. El punto de mira es geométrico. Mayús y el botón central permiten desplazarlo. Hacer clic en un coche solo cambia la selección.
 
 > **Prueba práctica**<br>
 > En «Angular elevada», orbita con el central. Desplaza la vista con Mayús y el central, gira la rueda y vuelve a orbitar. Prueba después el botón izquierdo. «Resetear Posicion» recupera la vista inicial.
@@ -877,7 +875,7 @@ glutPostRedisplay();
 <details>
 <summary>Ver respuesta razonada</summary>
 
-Al mirar alrededor se conserva la posición del observador y cambia la dirección. Al orbitar se conserva el punto de mira y cambia la posición del observador. Quitar la compensación de 1160–1161 haría que en perspectiva ambos giros dejaran fijo al observador.
+Al mirar alrededor se conserva la posición del observador y cambia la dirección. Al orbitar se conserva el punto de mira y cambia la posición del observador. Quitar la compensación de 1217–1218 haría que en perspectiva ambos giros dejaran fijo al observador.
 
 </details>
 
@@ -891,17 +889,17 @@ El culling evita rasterizar triángulos orientados de espaldas al observador. Co
 
 ### Configurar una vez
 
-[Objects.cpp · línea 458](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L458)
+[Objects.cpp · línea 504](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L504)
 
 ```cpp
 glCullFace(GL_BACK);
 ```
 
-- `GL_BACK` identifica las caras posteriores. Esta política queda guardada en el contexto. `TEscena` inicializa `culling` a cero en 426.
+- `GL_BACK` identifica las caras posteriores. Esta política queda guardada en el contexto. `TEscena` inicializa `culling` a cero en 447.
 
 ### Enlazar el control
 
-[Objects.cpp · línea 898](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L898)
+[Objects.cpp · línea 954](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L954)
 
 ```cpp
 new GLUI_Checkbox(obj_panel, "Culling", &escena.culling);
@@ -911,7 +909,7 @@ new GLUI_Checkbox(obj_panel, "Culling", &escena.culling);
 
 ### Aplicar antes de dibujar
 
-[Objects.cpp · líneas 698–699](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L698-L699)
+[Objects.cpp · líneas 754–755](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L754-L755)
 
 ```cpp
 if (culling) glEnable(GL_CULL_FACE);
@@ -947,7 +945,7 @@ OpenGL clasifica el sentido en que recorremos los tres vértices proyectados. Es
 
 ### Guardar la convención
 
-[Objects.cpp · líneas 890–892](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L890-L892)
+[Objects.cpp · líneas 946–948](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L946-L948)
 
 ```cpp
 GLUI_Listbox *frontal = new GLUI_Listbox(obj_panel, "Frontal", &escena.caraFrontal);
@@ -959,7 +957,7 @@ frontal->add_item(GL_CW, "Horario (CW)");
 
 ### Interpretar el triángulo
 
-[Objects.cpp · línea 702](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L702)
+[Objects.cpp · línea 758](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L758)
 
 ```cpp
 glFrontFace(caraFrontal);
@@ -994,7 +992,7 @@ La misma malla triangular puede mostrarse de tres maneras. La decisión se toma 
 
 ### Relacionar texto y constantes
 
-[Objects.cpp · líneas 886–889](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L886-L889)
+[Objects.cpp · líneas 942–945](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L942-L945)
 
 ```cpp
 GLUI_Listbox *modo = new GLUI_Listbox(obj_panel, "Modo", &escena.modoDibujo);
@@ -1003,11 +1001,11 @@ modo->add_item(GL_LINE, "Alambrico");
 modo->add_item(GL_POINT, "Puntos");
 ```
 
-- La lista guarda en `modoDibujo` el valor asociado a la opción. `GL_FILL` rellena, `GL_LINE` rasteriza las aristas y `GL_POINT` marca los vértices. La línea 422 deja seleccionado el relleno al arrancar.
+- La lista guarda en `modoDibujo` el valor asociado a la opción. `GL_FILL` rellena, `GL_LINE` rasteriza las aristas y `GL_POINT` marca los vértices. La línea 443 deja seleccionado el relleno al arrancar.
 
 ### Cambiar la rasterización
 
-[Objects.cpp · línea 703](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L703)
+[Objects.cpp · línea 759](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L759)
 
 ```cpp
 glPolygonMode(GL_FRONT_AND_BACK, modoDibujo);
@@ -1017,7 +1015,7 @@ glPolygonMode(GL_FRONT_AND_BACK, modoDibujo);
 
 ### Conservar la topología
 
-[Objects.cpp · línea 359](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L359)
+[Objects.cpp · línea 374](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L374)
 
 ```cpp
 glDrawArrays(GL_TRIANGLES, 0, num_vertices0);
@@ -1048,7 +1046,7 @@ El búfer de profundidad almacena una distancia proyectada por píxel. En la con
 
 ### Elegir la comparación
 
-[Objects.cpp · línea 459](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L459)
+[Objects.cpp · línea 505](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L505)
 
 ```cpp
 glDepthFunc(GL_LESS);
@@ -1058,7 +1056,7 @@ glDepthFunc(GL_LESS);
 
 ### Controlar la prueba
 
-[Objects.cpp · línea 899](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L899)
+[Objects.cpp · línea 955](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L955)
 
 ```cpp
 new GLUI_Checkbox(obj_panel, "Z Buffer", &escena.z_buffer);
@@ -1068,7 +1066,7 @@ new GLUI_Checkbox(obj_panel, "Z Buffer", &escena.z_buffer);
 
 ### Empezar con datos limpios
 
-[Objects.cpp · líneas 696–701](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L696-L701)
+[Objects.cpp · líneas 752–757](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L752-L757)
 
 ```cpp
 glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
@@ -1079,12 +1077,12 @@ if (z_buffer) glEnable(GL_DEPTH_TEST);
 else glDisable(GL_DEPTH_TEST);
 ```
 
-- 696. Se borran color, profundidad y stencil. El valor de borrado por defecto de profundidad es 1. Si se conservara la imagen anterior, una posición antigua del coche podría tapar la nueva.
-- 700–701. Con la prueba activa, un fragmento a 0,3 sustituye a uno a 0,7. Si el de 0,7 llega después, se rechaza. Si se desactiva, el último fragmento dibujado puede tapar el anterior.
+- 752. Se borran color, profundidad y stencil. El valor de borrado por defecto de profundidad es 1. Si se conservara la imagen anterior, una posición antigua del coche podría tapar la nueva.
+- 756–757. Con la prueba activa, un fragmento a 0,3 sustituye a uno a 0,7. Si el de 0,7 llega después, se rechaza. Si se desactiva, el último fragmento dibujado puede tapar el anterior.
 
 ### Relación con el contorno
 
-En 578–581, `glDepthMask(GL_FALSE)` suspende las escrituras mientras se pinta el borde. La prueba sigue comparando con la profundidad que había. Desactivar `GL_DEPTH_TEST` también elimina esa comparación.
+En 634–637, `glDepthMask(GL_FALSE)` suspende las escrituras mientras se pinta el borde. La prueba sigue comparando con la profundidad que había. Desactivar `GL_DEPTH_TEST` también elimina esa comparación.
 
 > **Prueba práctica**<br>
 > En seguimiento, alterna Z Buffer en sólido y en alámbrico. Cambia después Culling para aislar las dos operaciones.
@@ -1109,7 +1107,7 @@ El reflejo cambia al mover la cámara aunque la luz y la superficie permanezcan 
 
 ### Poner los vectores en el mismo espacio
 
-[Objects.cpp · líneas 706–707](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L706-L707)
+[Objects.cpp · líneas 762–763](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L762-L763)
 
 ```cpp
 glUniformMatrix4fv(uProjectionMatrixLocation, 1, GL_FALSE, glm::value_ptr(projectionMatrix));
@@ -1120,7 +1118,7 @@ glUniformMatrix4fv(uInvVistaLocation, 1, GL_FALSE, glm::value_ptr(glm::inverse(v
 
 ### Obtener posición, normal y observador
 
-[Shaders/Iluminacion.glsl · líneas 17–25](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Shaders/Iluminacion.glsl#L17-L25)
+[Shaders/Iluminacion.glsl · líneas 18–26](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Shaders/Iluminacion.glsl#L18-L26)
 
 ```glsl
 vec3 P = (u_InvVista * vista).xyz;
@@ -1134,13 +1132,13 @@ if (u_ProjectionMatrix[3][3] == 1.0)
 vec3 V = normalize((u_InvVista * vec4(haciaOjo, 0.0)).xyz);
 ```
 
-- 17–18. El punto vuelve del espacio de cámara al mundo. Se usa una matriz 3 × 3 para la normal porque una traslación no afecta a una dirección. `normalize` deja longitud uno. Los modelos actuales aplican rotación y llevan la escala de importación en sus vértices. Si introduces escalas no uniformes en Model, revisa la matriz inversa transpuesta de normales.
-- 21. En perspectiva el observador ocupa el origen del espacio de vista. El vector desde el punto hacia el ojo es `−vista.xyz`.
-- 22–25. En una proyección paralela los rayos comparten dirección. Se tienen en cuenta las entradas de la cizalla y se transforma la dirección con W igual a cero para excluir la traslación.
+- 18–19. El punto vuelve del espacio de cámara al mundo. Se usa una matriz 3 × 3 para la normal porque una traslación no afecta a una dirección. `normalize` deja longitud uno. Los modelos actuales aplican rotación y llevan la escala de importación en sus vértices. Si introduces escalas no uniformes en Model, revisa la matriz inversa transpuesta de normales.
+- 22. En perspectiva el observador ocupa el origen del espacio de vista. El vector desde el punto hacia el ojo es `−vista.xyz`.
+- 23–26. En una proyección paralela los rayos comparten dirección. Se tienen en cuenta las entradas de la cizalla y se transforma la dirección con W igual a cero para excluir la traslación.
 
 ### Evaluar la reflexión
 
-[Shaders/Iluminacion.glsl · líneas 33–39](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Shaders/Iluminacion.glsl#L33-L39)
+[Shaders/Iluminacion.glsl · líneas 34–40](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Shaders/Iluminacion.glsl#L34-L40)
 
 ```glsl
 vec3 L = normalize(luz);
@@ -1152,9 +1150,9 @@ if (difusa > 0.0) {
     brillo += intensidad * u_Material.y * especular;
 ```
 
-- 33–35. `dot(N, L)` es el coseno entre dos vectores unitarios. Si vale cero o menos, esa luz está detrás de la superficie o en el límite y se omiten sus contribuciones.
-- 36. `−L` apunta desde la luz hacia la superficie. `reflect` devuelve el rayo reflejado. El producto con V mide su alineación. `max` elimina valores negativos y `pow` concentra el brillo.
-- 37–39. La intensidad se atenúa con la distancia. Se guardan por separado la luz difusa y el brillo para combinarlos después. El exponente y las intensidades relativas salen de 1.14.
+- 34–36. `dot(N, L)` es el coseno entre dos vectores unitarios. Si vale cero o menos, esa luz está detrás de la superficie o en el límite y se omiten sus contribuciones.
+- 37. `−L` apunta desde la luz hacia la superficie. `reflect` devuelve el rayo reflejado. El producto con V mide su alineación. `max` elimina valores negativos y `pow` concentra el brillo.
+- 38–40. La intensidad se atenúa con la distancia. Se guardan por separado la luz difusa y el brillo para combinarlos después. El exponente y las intensidades relativas salen de 1.14.
 
 ### Cálculo rápido
 
@@ -1183,7 +1181,7 @@ Este es el ejemplo más corto para aprender el recorrido completo de una variabl
 
 ### Declarar el estado de la escena
 
-[Objects.h · líneas 140–142](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.h#L140-L142)
+[Objects.h · líneas 142–144](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.h#L142-L144)
 
 ```cpp
 glm::vec4 luces[3];  // XYZ en la escena e intensidad en W
@@ -1195,7 +1193,7 @@ float ambiente;
 
 ### Elegir un valor inicial
 
-[Objects.cpp · línea 442](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L442)
+[Objects.cpp · línea 463](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L463)
 
 ```cpp
 ambiente = 0.15f;
@@ -1205,7 +1203,7 @@ ambiente = 0.15f;
 
 ### Conectar la interfaz
 
-[Objects.cpp · líneas 907–909](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L907-L909)
+[Objects.cpp · líneas 964–966](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L964-L966)
 
 ```cpp
 GLUI_Rollout *panelLuces = new GLUI_Rollout(glui, "Luces", false);
@@ -1213,11 +1211,11 @@ GLUI_Spinner *ambiente = new GLUI_Spinner(panelLuces, "Ambiente", &escena.ambien
 ambiente->set_float_limits(0, 1);
 ```
 
-- 907. El panel «Luces» se crea cerrado. 908. El spinner recibe el texto y la dirección de memoria de `escena.ambiente`. GLUI escribe en esa variable al cambiar el control. 909. El rango permitido es de 0 a 1.
+- 964. El panel «Luces» se crea cerrado. 965. El spinner recibe el texto y la dirección de memoria de `escena.ambiente`. GLUI escribe en esa variable al cambiar el control. 966. El rango permitido es de 0 a 1.
 
 ### Localizar el parámetro del shader
 
-[Objects.cpp · línea 500](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L500)
+[Objects.cpp · línea 548](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L548)
 
 ```cpp
 uAmbienteLocation=shaderProgram->uniform(U_AMBIENTE);
@@ -1227,7 +1225,7 @@ uAmbienteLocation=shaderProgram->uniform(U_AMBIENTE);
 
 ### Enviar el valor actualizado
 
-[Objects.cpp · línea 709](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L709)
+[Objects.cpp · línea 765](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L765)
 
 ```cpp
 glUniform1f(uAmbienteLocation, ambiente);
@@ -1237,7 +1235,7 @@ glUniform1f(uAmbienteLocation, ambiente);
 
 ### Recibirlo en GLSL
 
-[Shaders/Iluminacion.glsl · línea 9](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Shaders/Iluminacion.glsl#L9)
+[Shaders/Iluminacion.glsl · línea 9](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Shaders/Iluminacion.glsl#L9)
 
 ```glsl
 uniform float u_Ambiente;
@@ -1245,16 +1243,16 @@ uniform float u_Ambiente;
 
 - El tipo y el nombre deben coincidir con la consulta y el envío. El mismo archivo de iluminación se compila para vértices y fragmentos.
 
-### Combinarlo con el color
+### Separar el factor de luz y el brillo
 
-[Shaders/Iluminacion.glsl · línea 47](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Shaders/Iluminacion.glsl#L47)
+[Shaders/Iluminacion.glsl · línea 48](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Shaders/Iluminacion.glsl#L48)
 
 ```glsl
-return vec4(u_Color.rgb * (u_Ambiente + difusaTotal) + vec3(brillo), u_Color.a);
+return vec2(u_Ambiente + difusaTotal, brillo);
 ```
 
-- En los modos generales, `rgb` se multiplica por la suma de ambiente y luz difusa. Se añade aparte el brillo blanco y se conserva el alfa. En CEL, la línea 45 conserva el ambiente y suma el nivel cuantizado.
-- Con las tres luces apagadas, `difusaTotal` y `brillo` valen cero. El naranja (0,8, 0,5, 0) con ambiente 0,2 produce (0,16, 0,10, 0). El cubo de referencia evita este cálculo en la línea 14.
+- El primer componente suma ambiente y luz difusa. El segundo contiene el brillo. En `FragmentShader.glsl`, línea 35, el primero multiplica el color de la superficie y el segundo añade un reflejo blanco. En CEL, la línea 46 suma el ambiente al nivel cuantizado.
+- Con las tres luces apagadas, `difusaTotal` y `brillo` valen cero. El naranja (0,8, 0,5, 0) con ambiente 0,2 produce (0,16, 0,10, 0). El cubo de referencia evita este cálculo en la línea 15.
 
 > **Prueba práctica**<br>
 > Apaga las tres luces. Cambia Ambiente de 0 a 0,2 y después a 1. Con 0 se oscurecen los objetos y con 1 recuperan el color base.
@@ -1279,7 +1277,7 @@ Cada fuente necesita posición, intensidad y un interruptor. La posición ocupa 
 
 ### Fijar las condiciones iniciales
 
-[Objects.cpp · líneas 443–446](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L443-L446)
+[Objects.cpp · líneas 464–467](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L464-L467)
 
 ```cpp
 luces[0] = glm::vec4(-20, 20,  40, 0.8f);
@@ -1292,7 +1290,7 @@ encendida[0] = encendida[1] = encendida[2] = 1;
 
 ### Generar los controles sin repetirlos
 
-[Objects.cpp · líneas 911–922](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L911-L922)
+[Objects.cpp · líneas 968–979](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L968-L979)
 
 ```cpp
 const char *nombres[] = {"Luz 1", "Luz 2", "Luz 3"};
@@ -1309,12 +1307,12 @@ for (int i = 0; i < 3; ++i) {
 }
 ```
 
-- 911–915. El índice exterior selecciona la luz. Cada interruptor se vincula a su propio entero. 916–917. El control de intensidad modifica W entre 0 y 1.
-- 918–921. El segundo bucle recorre X, Y y Z. `[i][eje]` selecciona el componente de la luz adecuada. Los límites son −100 y 100. El segundo índice nunca llega a W.
+- 968–972. El índice exterior selecciona la luz. Cada interruptor se vincula a su propio entero. 973–974. El control de intensidad modifica W entre 0 y 1.
+- 975–978. El segundo bucle recorre X, Y y Z. `[i][eje]` selecciona el componente de la luz adecuada. Los límites son −100 y 100. El segundo índice nunca llega a W.
 
 ### Preparar los datos para la GPU
 
-[Objects.cpp · líneas 710–713](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L710-L713)
+[Objects.cpp · líneas 766–769](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L766-L769)
 
 ```cpp
 glm::vec4 activas[3];
@@ -1328,7 +1326,7 @@ glUniform4fv(uLucesLocation, 3, glm::value_ptr(activas[0]));
 
 ### Acumular la aportación de cada fuente
 
-[Shaders/Iluminacion.glsl · líneas 27–39](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Shaders/Iluminacion.glsl#L27-L39)
+[Shaders/Iluminacion.glsl · líneas 28–40](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Shaders/Iluminacion.glsl#L28-L40)
 
 ```glsl
 float difusaTotal = 0.0, brillo = 0.0;
@@ -1346,8 +1344,8 @@ for (int i = 0; i < 3; ++i) {
         brillo += intensidad * u_Material.y * especular;
 ```
 
-- 27–31. Se inicializan dos sumas una vez por punto. Restar posición del punto a posición de la luz da el vector hacia la fuente. Su producto consigo mismo es la distancia al cuadrado. Se saltan luces apagadas y vectores nulos antes de normalizar.
-- 33–39. Se calcula cada dirección y se acumulan las componentes. La división por `1 + 0.00025 · d²` atenúa con la distancia. Con d = 0 se omite la luz, y a 40 unidades una intensidad de 0,8 queda en aproximadamente 0,57.
+- 28–32. Se inicializan dos sumas una vez por punto. Restar posición del punto a posición de la luz da el vector hacia la fuente. Su producto consigo mismo es la distancia al cuadrado. Se saltan luces apagadas y vectores nulos antes de normalizar.
+- 34–40. Se calcula cada dirección y se acumulan las componentes. La división por `1 + 0.00025 · d²` atenúa con la distancia. Con d = 0 se omite la luz, y a 40 unidades una intensidad de 0,8 queda en aproximadamente 0,57.
 - El ambiente se suma después del bucle. Dentro del bucle se añadiría una vez por fuente.
 
 > **Prueba práctica**<br>
@@ -1373,7 +1371,7 @@ El color base indica qué tono tiene la superficie. El material también control
 
 ### Elegir tres coeficientes antes de cada dibujo
 
-[Objects.cpp · líneas 277–283](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L277-L283)
+[Objects.cpp · líneas 277–283](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L277-L283)
 
 ```cpp
 // Material (difusa, especular, exponente de brillo).
@@ -1387,11 +1385,11 @@ else
 
 - 278–279. La carrocería recibe pintura con `kd = 0,90`, `ks = 0,85` y exponente 72. Su brillo se concentra cerca de la dirección reflejada.
 - 280–281. Farolas y papeleras comparten metal con 0,60, 1,00 y 36. La contribución especular tiene más peso. 282–283. Las demás superficies de la ciudad usan el acabado mate con 0,90, 0,06 y 8.
-- El código se ejecuta en `TPrimitiva::Render`. La ubicación se guarda en `InitGL`, línea 503, y cada objeto envía su propio triplete. Los campos `mat_*` heredados del ejemplo no intervienen en esta ruta.
+- El código se ejecuta en `TPrimitiva::Render`. La ubicación se guarda en `InitGL`, línea 551, y cada objeto envía su propio triplete. Los campos `mat_*` heredados del ejemplo no intervienen en esta ruta.
 
 ### Cambiar de material dentro del Ford
 
-[Objects.cpp · líneas 382–385](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L382-L385)
+[Objects.cpp · líneas 402–405](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L402-L405)
 
 ```cpp
 if (escena.show_wheels)
@@ -1404,7 +1402,7 @@ if (escena.show_wheels)
 
 ### Recibir el triplete
 
-[Shaders/Iluminacion.glsl · línea 6](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Shaders/Iluminacion.glsl#L6)
+[Shaders/Iluminacion.glsl · línea 6](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Shaders/Iluminacion.glsl#L6)
 
 ```glsl
 uniform vec3 u_Material;  // kd, ks y exponente
@@ -1414,7 +1412,7 @@ uniform vec3 u_Material;  // kd, ks y exponente
 
 ### Aplicar el material a las luces
 
-[Shaders/Iluminacion.glsl · líneas 36–39](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Shaders/Iluminacion.glsl#L36-L39)
+[Shaders/Iluminacion.glsl · líneas 37–40](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Shaders/Iluminacion.glsl#L37-L40)
 
 ```glsl
 float especular = pow(max(dot(reflect(-L, N), V), 0.0), u_Material.z);
@@ -1423,8 +1421,8 @@ difusaTotal += intensidad * u_Material.x * difusa;
 brillo += intensidad * u_Material.y * especular;
 ```
 
-- 36. El exponente Z controla la anchura del reflejo. 37. La distancia reduce la intensidad disponible. 38. X pondera el término de Lambert. 39. Y pondera la componente especular.
-- El resultado general se combina con el color en 47. Los modos Plano, Gouraud y Phong comparten los coeficientes y difieren en el momento en que calculan la luz. El estilo de cómic agrupa la respuesta en bandas después de calcularla.
+- 37. El exponente Z controla la anchura del reflejo. 38. La distancia reduce la intensidad disponible. 39. X pondera el término de Lambert. 40. Y pondera la componente especular.
+- El resultado general se devuelve en la línea 48 y se combina con el color en `FragmentShader.glsl`, línea 35. Los modos Plano, Gouraud y Phong comparten los coeficientes y difieren en el momento en que calculan la luz. El estilo de cómic agrupa la respuesta en bandas después de calcularla.
 
 ### Del material al estilo de cómic del coche seleccionado
 
@@ -1453,11 +1451,19 @@ Subiría el exponente y bajaría ks. Un exponente alto reduce las direcciones co
 
 ## 1.15 · Texturas de color y coordenadas UV
 
-Pendiente de completar. El programa ya lee y almacena UV. El código de este capítulo distingue lo que hay en el repositorio de los pasos que pediría una implementación completa.
+En el parque se ve tierra con hojas, en la carretera asfalto y en las fachadas estuco blanco. Sigue el recorrido de un punto del parque. Las UV indican dónde buscar su color en una imagen. La iluminación indica cómo se ve ese color desde la cámara.
+
+### Qué se prepara en Blender
+
+Cada esquina de un triángulo recibe una pareja (U, V). En el suelo se proyecta desde arriba y en las paredes se usa una dirección horizontal de la fachada y la altura. La imagen se repite cada 6 unidades en el parque y cada 4 en la fachada. En cada tramo de carretera caben 14 repeticiones para que coincidan las juntas.
+
+### Separar las ventanas de las paredes
+
+El modelo `piso.3ds` incluye paredes, cristales, cubierta y acera. En estos tres modelos reservamos U negativa para caras sin textura. Es una convención de CarGL. Los tres vértices de cada triángulo tienen el mismo signo de U o pertenecen todos a la zona U ≥ 0. Al exportar a 3DS se duplica un vértice si necesita dos UV distintas en una unión. Su posición se conserva.
 
 ### Leer el mapeado que exporta Blender
 
-[load3ds.c · líneas 178–184](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/load3ds.c#L178-L184)
+[load3ds.c · líneas 178–184](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/load3ds.c#L178-L184)
 
 ```c
 } else if(type == CHUNK_MAPLIST) { /* maplist */
@@ -1473,7 +1479,7 @@ Pendiente de completar. El programa ya lee y almacena UV. El código de este cap
 
 ### Entender la memoria de un vértice
 
-[load3ds.c · líneas 362–370](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/load3ds.c#L362-L370)
+[load3ds.c · líneas 362–370](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/load3ds.c#L362-L370)
 
 ```c
 for(k = 0; k < mesh->trimesh[i].num_face * 3; k++, j += 8) {
@@ -1490,42 +1496,182 @@ for(k = 0; k < mesh->trimesh[i].num_face * 3; k++, j += 8) {
 - El bucle avanza de ocho en ocho. Los índices 0–2 son posición, 3–5 normal y 6–7 UV. Con floats de cuatro bytes, el primer byte de UV es el 24 y el siguiente vértice comienza en el 32.
 - `create_trimesh`, líneas 324–345, reserva valores iniciales a cero y copia UV cuando las encuentra. Que existan dos posiciones en la memoria no demuestra que el modelo tenga un desplegado útil.
 
-### Localizar la conexión que falta
+### Descodificar cada JPEG en memoria
 
-[Objects.cpp · líneas 355–359](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L355-L359)
+[Objects.cpp · líneas 475–486](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L475-L486)
 
 ```cpp
-glBindBuffer(GL_ARRAY_BUFFER, bufferCiudad);
-glVertexAttribPointer(escena.aPositionLocation, POSITION_COMPONENT_COUNT, GL_FLOAT, false, STRIDE, 0);
-glVertexAttribPointer(escena.aNormalLocation, NORMAL_COMPONENT_COUNT, GL_FLOAT, false, STRIDE,
-                      reinterpret_cast<const void*>(POSITION_COMPONENT_COUNT * sizeof(float)));
+#define STB_IMAGE_IMPLEMENTATION
+#define STBI_ONLY_JPEG
+#include "stb_image.h"
+
+static GLuint CargarTextura(const char *ruta)
+{
+    int ancho, alto, canales;
+    unsigned char *imagen = stbi_load(ruta, &ancho, &alto, &canales, STBI_rgb_alpha);
+    if (!imagen) {
+        std::cerr << "No se pudo cargar " << ruta << std::endl;
+        return 0; // Mantener el color del modelo si falta la imagen.
+    }
+```
+
+- 475–477. En este archivo se compila la parte de `stb_image.h` que lee JPEG. 479–482. Se pasa una ruta y se reciben el ancho, el alto y los canales originales. `STBI_rgb_alpha` pide cuatro bytes por píxel en la imagen devuelta. El JPEG no tiene transparencia y se añade alfa opaco.
+- 483–486. Si falla la lectura, se muestra la ruta y se devuelve cero. Así la escena conserva el color de ese modelo y puede seguir dibujando los demás.
+
+### Crear la textura y copiar los píxeles a OpenGL
+
+[Objects.cpp · líneas 488–498](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L488-L498)
+
+```cpp
+    GLuint id;
+    glGenTextures(1, &id);
+    glBindTexture(GL_TEXTURE_2D, id);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, ancho, alto, 0, GL_RGBA, GL_UNSIGNED_BYTE, imagen);
+    glGenerateMipmap(GL_TEXTURE_2D);
+    stbi_image_free(imagen);
+    return id;
+}
+```
+
+- 488–490. `glGenTextures` reserva un identificador y `glBindTexture` selecciona el objeto que recibirán las llamadas siguientes. 491–492. `GL_REPEAT` repite el patrón en ambas direcciones. Por ejemplo, U = 2,25 toma el mismo punto que U = 0,25.
+- 493–495. Se elige el filtro trilineal, se sube el nivel 0 en RGBA y se generan versiones reducidas, llamadas mipmaps. Para una zona lejana la GPU filtra entre dos tamaños próximos. Así se reduce el parpadeo de las hojas pequeñas.
+- 496–497. Tras la copia se libera la memoria de la CPU con `stbi_image_free` y se devuelve el identificador de OpenGL. Liberar los píxeles temporales conserva la textura de la GPU.
+
+### Localizar el atributo y el interruptor
+
+[Objects.cpp · líneas 540–541](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L540-L541)
+
+```cpp
+aUVLocation=shaderProgram->attrib("a_UV");
+uUsarTexturaLocation=shaderProgram->uniform("u_UsarTextura");
+```
+
+- `a_UV` cambia en cada vértice. `u_UsarTextura` conserva su valor durante el dibujo del objeto. Sus ubicaciones se consultan en `InitGL` una vez enlazado el programa.
+
+### Cargar los tres mapas una sola vez
+
+[Objects.cpp · líneas 567–573](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L567-L573)
+
+```cpp
+// Cada imagen se carga una vez y se comparte entre las copias del modelo.
+glActiveTexture(GL_TEXTURE0);
+glUniform1i(shaderProgram->uniform("u_Textura"), 0);
+texturaParque = CargarTextura("../../Texturas/brown_mud_leaves_01_diff_1k.jpg");
+texturaFachada = CargarTextura("../../Texturas/white_stucco_02_diff_1k.jpg");
+texturaAsfalto = CargarTextura("../../Texturas/asphalt_track_diff_1k.jpg");
+glBindTexture(GL_TEXTURE_2D, 0);
+```
+
+- 568–569. Se activa la unidad de textura 0. Al `sampler2D` se le entrega el índice de esa unidad. El identificador de la imagen se utilizará en `glBindTexture`.
+- 570–573. Las rutas parten de `bin/Debug` o `bin/Release`. Los ocho edificios comparten `texturaFachada` y las cuatro copias de la carretera comparten `texturaAsfalto`. El último enlace se suelta al terminar.
+
+### Elegir la imagen de cada objeto
+
+[Objects.cpp · líneas 360–365](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L360-L365)
+
+```cpp
+GLuint textura = 0;
+if (escena.texturas) {
+    if (tipo == PARQUE_ID) textura = escena.texturaParque;
+    if (tipo == PISO_ID)   textura = escena.texturaFachada;
+    if (tipo == CALLES_ID) textura = escena.texturaAsfalto;
+}
+```
+
+- La casilla de la línea 957 modifica `escena.texturas`, que empieza a 1 en la línea 435. Si se desactiva, el identificador local sigue a cero. Con la casilla activa, solo el parque, los edificios y la carretera reciben una imagen.
+
+### Indicar dónde se encuentran las UV y dibujar
+
+[Objects.cpp · líneas 366–374](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L366-L374)
+
+```cpp
+if (textura) {
+    glBindTexture(GL_TEXTURE_2D, textura);
+    glUniform1i(escena.uUsarTexturaLocation, 1);
+    glEnableVertexAttribArray(escena.aUVLocation);
+    // En el VBO, las UV siguen a los seis floats de posición y normal.
+    glVertexAttribPointer(escena.aUVLocation, UV_COMPONENT_COUNT, GL_FLOAT, false, STRIDE,
+                          reinterpret_cast<const void*>(6 * sizeof(float)));
+}
 glDrawArrays(GL_TRIANGLES, 0, num_vertices0);
 ```
 
-- Se enlaza el VBO y se indican los atributos de posición y normal. El código actual llega a `glDrawArrays` sin describir el tercer atributo UV. En `InitGL`, 516–517, también están habilitados solo esos dos atributos.
+- 366–369. Si hay una imagen válida, se enlaza, se activa el uso del mapa en el shader y se habilita el atributo de UV. El VBO de la malla ya está enlazado desde la línea 355.
+- 370–374. OpenGL lee dos floats a partir del byte 24 y avanza `STRIDE` bytes por vértice. Las UV del segundo comienzan en 32 + 24 = 56. `glDrawArrays` consume esos atributos al formar los triángulos.
 
-### Cómo lo escribirías en el examen · propuesta pendiente
+### Dejar preparado el siguiente objeto
 
-1. Verificar el desplegado UV y la imagen. Cargar los píxeles, crear la textura con `glGenTextures`, enlazarla como `GL_TEXTURE_2D` y subir los datos con `glTexImage2D`. Configurar filtrado y repetición. Si el filtro requiere mipmaps, generarlos.
+[Objects.cpp · líneas 375–380](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L375-L380)
 
-### Conectar la geometría · propuesta pendiente
+```cpp
+if (textura) {
+    glDisableVertexAttribArray(escena.aUVLocation);
+    glUniform1i(escena.uUsarTexturaLocation, 0);
+    glBindTexture(GL_TEXTURE_2D, 0);
+}
+glBindBuffer(GL_ARRAY_BUFFER, 0);
+```
 
-2. Declarar `in vec2 a_UV` y habilitar su ubicación. El atributo del VBO tendría dos floats, paso 32 y desplazamiento 24. En los coches se usan punteros de CPU. Ahí el inicio sería `modelo0 + 6` o `modelo1 + 6` medido en floats.
+- Se deshabilita el atributo UV, se apaga el interruptor del shader y se desenlaza la imagen. Se suelta el VBO. Este paso permite que el coche use sus propios punteros de vértices sin heredar las UV ni la textura de la calle.
 
-### Conectar los shaders · propuesta pendiente
+### Enviar las UV al fragmento
 
-3. Pasar `v_UV = a_UV` entre etapas. Activar una unidad de textura y enlazar la imagen. Asignar al `sampler2D` el índice de esa unidad con `glUniform1i`. En el fragmento se podría leer `texture(u_Textura, v_UV).rgb` y modular el color difuso. Para evitar teñir el reflejo blanco, mantenerlo separado de la base texturizada.
+[Shaders/VertexShader.glsl · líneas 19–24](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Shaders/VertexShader.glsl#L19-L24)
+
+```glsl
+void main()
+{
+    v_UV = a_UV;
+    v_Vista = u_MVMatrix * a_Position;
+    v_Normal = mat3(u_MVMatrix) * a_Normal;
+    gl_Position = u_ProjectionMatrix * v_Vista;
+```
+
+- `a_UV` se declara como `in vec2` en la línea 5 y `v_UV` como `out vec2` en la 13. La línea 21 copia la pareja. Al rasterizar, OpenGL interpola las UV entre los vértices. La proyección de la cámara afecta a la posición del vértice y la imagen permanece fija sobre el objeto.
+
+### Relacionar la unidad de textura con las UV
+
+[Shaders/FragmentShader.glsl · líneas 4–9](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Shaders/FragmentShader.glsl#L4-L9)
+
+```glsl
+uniform vec4 u_Color;
+uniform bool u_UsarTextura;
+uniform sampler2D u_Textura;
+in vec4 v_Vista;
+in vec3 v_Normal;
+in vec2 v_UV;
+```
+
+- `u_Color` es el color del modelo. El booleano permite leer la imagen enlazada a la unidad de `u_Textura`. `v_UV` recibe la coordenada interpolada del fragmento actual.
+
+### Combinar el color del mapa con la iluminación
+
+[Shaders/FragmentShader.glsl · líneas 31–35](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Shaders/FragmentShader.glsl#L31-L35)
+
+```glsl
+// En estos tres modelos, U negativa identifica las caras sin textura.
+vec3 base = u_Color.rgb;
+if (u_UsarTextura && v_UV.x >= 0.0)
+    base = texture(u_Textura, v_UV).rgb;
+color = vec4(base * luz.x + vec3(luz.y), u_Color.a);
+```
+
+- 32–34. Se empieza con el color original. Si el objeto tiene textura activa y U es mayor o igual que cero, `texture` consulta la imagen en (U, V) y devuelve el color filtrado. En una ventana U es negativa y se conserva el color del modelo.
+- 35. `luz.x` multiplica la base por el factor ambiental y difuso. `luz.y` se suma por igual a los tres canales para obtener un brillo blanco. El alfa procede del modelo. Así, incluso con iluminación plana, las hojas conservan su detalle.
 
 > **Prueba práctica**<br>
-> Localiza el atributo de normal y calcula en papel el comienzo de las UV del segundo vértice. Debe ser 32 + 24 = 56 bytes.
+> Acércate a la fuente y alterna «Propiedades → Texturas». Repite frente a un edificio. Apaga las tres luces y lleva Ambiente a 1 para observar los colores de las imágenes sin luz directa.
 
 **Pregunta de examen**<br>
-¿Por qué un objeto puede salir de un único color aunque el archivo contenga UV?
+La pared se ve de un solo color y el JPEG sí se ha leído. ¿Qué comprobarías?
 
 <details>
 <summary>Ver respuesta razonada</summary>
 
-Puede estar leyendo siempre la misma coordenada, faltar el atributo, la imagen o el enlace de la unidad. En esta versión la lectura termina en la malla. Aún no se muestrea ninguna textura de color.
+Comprobaría que las UV del triángulo son distintas y U es válida, que el atributo lee dos floats con paso 32 y comienzo 24, que se activa el uniform y que la unidad del sampler tiene enlazado el estuco. Para aislar la causa se pueden mostrar U y V como rojo y verde.
 
 </details>
 
@@ -1539,7 +1685,7 @@ Los tres métodos comparten la función de iluminación. Lo que cambia es dónde
 
 ### Relacionar la lista con el enumerado
 
-[Objects.cpp · líneas 893–896](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L893-L896)
+[Objects.cpp · líneas 949–952](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L949-L952)
 
 ```cpp
 GLUI_Listbox *sombreado = new GLUI_Listbox(obj_panel, "Sombreado", &escena.sombreado);
@@ -1548,24 +1694,25 @@ sombreado->add_item(PLANO, "Plano");
 sombreado->add_item(PHONG, "Phong");
 ```
 
-- `Objects.h`, línea 55, asigna 0 a Gouraud, 1 a Plano y 2 a Phong. La lista guarda el número en `escena.sombreado`. Se envía en 708. En 569 se decide si un coche concreto lleva el estilo especial.
+- `Objects.h`, línea 55, asigna 0 a Gouraud, 1 a Plano y 2 a Phong. La lista guarda el número en `escena.sombreado`. Se envía en 764. En 625 se decide si un coche concreto lleva el estilo especial.
 
 ### Elegir qué puede interpolarse
 
-[Shaders/VertexShader.glsl · líneas 10–13](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Shaders/VertexShader.glsl#L10-L13)
+[Shaders/VertexShader.glsl · líneas 11–15](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Shaders/VertexShader.glsl#L11-L15)
 
 ```glsl
 out vec4 v_Vista;
 out vec3 v_Normal;
-out vec4 v_Gouraud;
-flat out vec4 v_Plano;
+out vec2 v_UV;
+out vec2 v_Gouraud;
+flat out vec2 v_Plano;
 ```
 
-- Posición, normal y color Gouraud pasan al fragmento como salidas interpolables. La palabra `flat` en `v_Plano` hace que todo el triángulo reciba el valor de un vértice de referencia. El fragment shader repite el modificador en la línea 7.
+- Posición, normal, UV e iluminación Gouraud pasan al fragmento como salidas interpolables. La palabra `flat` en `v_Plano` hace que todo el triángulo reciba el valor de un vértice de referencia. El fragment shader repite el modificador en la línea 11.
 
 ### Iluminar por vértice cuando corresponde
 
-[Shaders/VertexShader.glsl · líneas 27–30](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Shaders/VertexShader.glsl#L27-L30)
+[Shaders/VertexShader.glsl · líneas 30–33](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Shaders/VertexShader.glsl#L30-L33)
 
 ```glsl
 } else if (u_Sombreado < 2) {
@@ -1574,28 +1721,32 @@ flat out vec4 v_Plano;
 }
 ```
 
-- Si el modo es 0 o 1, se calcula `iluminar` en cada vértice y el resultado se copia a dos salidas. En la primera se mezclarán los colores. La segunda conserva un valor constante. El modo plano de esta práctica usa ese vértice de referencia y no recalcula la normal geométrica de la cara.
+- Si el modo es 0 o 1, se calcula `iluminar` en cada vértice y el resultado se copia a dos salidas. En la primera se interpolan los dos factores de iluminación. La segunda conserva un valor constante. El modo plano de esta práctica usa ese vértice de referencia y no recalcula la normal geométrica de la cara.
 
-### Seleccionar el color de cada fragmento
+### Seleccionar la iluminación de cada fragmento
 
-[Shaders/FragmentShader.glsl · líneas 14–21](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Shaders/FragmentShader.glsl#L14-L21)
+[Shaders/FragmentShader.glsl · líneas 18–29](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Shaders/FragmentShader.glsl#L18-L29)
 
 ```glsl
-if (u_Sombreado == 4)
+if (u_Sombreado == 4) {
     color = vec4(0.0, 0.0, 0.0, 1.0);
-else if (u_Sombreado == 1)
-    color = v_Plano; // flat mantiene un solo color en todo el triángulo.
+    return;
+}
+
+vec2 luz;
+if (u_Sombreado == 1)
+    luz = v_Plano; // La iluminación es constante por triángulo.
 else if (u_Sombreado == 2 || u_Sombreado == 3)
-    color = iluminar(v_Vista, v_Normal);
+    luz = iluminar(v_Vista, v_Normal);
 else
-    color = v_Gouraud;
+    luz = v_Gouraud;
 ```
 
-- 14–15. El contorno especial pinta negro. 16–17. Plano utiliza el valor constante. 18–19. Phong evalúa la luz usando la posición y la normal interpoladas. El modo CEL también sigue esta ruta y después cuantiza el resultado. 20–21. Gouraud recibe el color interpolado.
+- 18–21. El contorno especial pinta negro y termina. 23–25. Plano usa el valor constante. 26–27. Phong evalúa la luz usando la posición y la normal interpoladas. El modo CEL también sigue esta ruta y cuantiza el resultado. 28–29. Gouraud recibe la iluminación interpolada. La línea 35 combina la luz con el color del modelo o de la textura.
 
 ### Normalizar de nuevo en Phong
 
-[Shaders/Iluminacion.glsl · líneas 17–18](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Shaders/Iluminacion.glsl#L17-L18)
+[Shaders/Iluminacion.glsl · líneas 18–19](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Shaders/Iluminacion.glsl#L18-L19)
 
 ```glsl
 vec3 P = (u_InvVista * vista).xyz;
@@ -1613,7 +1764,7 @@ Un brillo cae en mitad de un triángulo grande, lejos de sus vértices. ¿Qué m
 <details>
 <summary>Ver respuesta razonada</summary>
 
-Phong, porque evalúa la luz en los fragmentos interiores. Gouraud solo interpola colores calculados en las esquinas. Si ninguna recoge el brillo, la interpolación no puede recuperarlo.
+Phong, porque evalúa la luz en los fragmentos interiores. Gouraud solo interpola valores de luz calculados en las esquinas. Si ninguna recoge el brillo, la interpolación no puede recuperarlo.
 
 </details>
 
@@ -1627,17 +1778,17 @@ El contorno identifica la selección obligatoria del 1.4. Las cuatro bandas de l
 
 ### Controlar el efecto
 
-[Objects.cpp · línea 900](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L900)
+[Objects.cpp · línea 956](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L956)
 
 ```cpp
 new GLUI_Checkbox(obj_panel, "Estilo comic", &escena.estiloComic);
 ```
 
-- La casilla se vincula a `estiloComic`, inicializado a 1 en 414. Apagarla permite estudiar los materiales y los tres modos generales sobre el coche seleccionado sin perder el marcador.
+- La casilla se vincula a `estiloComic`, inicializado a 1 en 434. Apagarla permite estudiar los materiales y los tres modos generales sobre el coche seleccionado sin perder el marcador.
 
 ### Limitarlo a un coche
 
-[Objects.cpp · líneas 567–570](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L567-L570)
+[Objects.cpp · líneas 623–626](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L623-L626)
 
 ```cpp
 const int id = cars[i]->ID;
@@ -1650,24 +1801,24 @@ cars[i]->Render(seleccion, reflejo);
 
 ### Convertir la luz continua en cuatro bandas
 
-[Shaders/Iluminacion.glsl · líneas 42–47](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Shaders/Iluminacion.glsl#L42-L47)
+[Shaders/Iluminacion.glsl · líneas 43–48](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Shaders/Iluminacion.glsl#L43-L48)
 
 ```glsl
 if (u_Sombreado == 3) {
     // Cuatro bandas de luz directa conservando el color de la carrocería.
     float nivel = floor(min(difusaTotal + brillo, 1.0) * 3.0 + 0.5) / 3.0;
-    return vec4(u_Color.rgb * (u_Ambiente + nivel), u_Color.a);
+    return vec2(u_Ambiente + nivel, 0.0);
 }
-return vec4(u_Color.rgb * (u_Ambiente + difusaTotal) + vec3(brillo), u_Color.a);
+return vec2(u_Ambiente + difusaTotal, brillo);
 ```
 
-- 44. Primero se suman las contribuciones directas y se limita el máximo a 1. Multiplicar por 3 lleva el intervalo a [0, 3]. Sumar 0,5 y aplicar `floor` redondea al entero más cercano. Dividir entre 3 da 0, 1/3, 2/3 o 1.
-- 45. Se suma el ambiente y se multiplica por el color base, por lo que cambiar RGB sigue afectando al seleccionado. 47. Fuera del modo CEL se conserva la respuesta continua con el brillo blanco separado.
+- 45. Primero se suman las contribuciones directas y se limita el máximo a 1. Multiplicar por 3 lleva el intervalo a [0, 3]. Sumar 0,5 y aplicar `floor` redondea al entero más cercano. Dividir entre 3 da 0, 1/3, 2/3 o 1.
+- 46. Se suma el ambiente a la banda y se pone a cero la segunda componente. El fragmento multiplica ese nivel por el color base de la carrocería. 48. Fuera del modo CEL se conserva la respuesta continua con el brillo blanco separado.
 - Con luz directa 0,60, el cálculo da `floor(0,60 × 3 + 0,5) / 3 = 2/3`. Para N niveles utilizarías N − 1 en lugar de 3, con N mayor que 1.
 
 ### Expresar dos píxeles en pantalla
 
-[Objects.cpp · líneas 1080–1083](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Objects.cpp#L1080-L1083)
+[Objects.cpp · líneas 1137–1140](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Objects.cpp#L1137-L1140)
 
 ```cpp
 glViewport(x, y, ancho, alto);
@@ -1680,7 +1831,7 @@ escena.xy_aspect = static_cast<float>(ancho) / alto;
 
 ### Expandir la segunda pasada
 
-[Shaders/VertexShader.glsl · líneas 23–26](https://github.com/oscuro088/GC/blob/bac0c3db1d8eda48207e21192ea592a5f57415e3/Shaders/VertexShader.glsl#L23-L26)
+[Shaders/VertexShader.glsl · líneas 26–29](https://github.com/oscuro088/GC/blob/42140fe673a0811fc4793e8bff1650e61bc01d0f/Shaders/VertexShader.glsl#L26-L29)
 
 ```glsl
 if (u_Sombreado == 4) {
@@ -1690,7 +1841,7 @@ if (u_Sombreado == 4) {
 ```
 
 - La pasada CONTORNO, valor 4, proyecta la normal como dirección con W igual a cero. Divide por la longitud con un mínimo que evita dividir por cero. Desplaza las componentes X e Y del vértice. Multiplicar por la W de la posición compensa la posterior división de perspectiva.
-- El stencil del 1.4 deja ver solo la parte expandida que cae fuera de los coches, y `FragmentShader.glsl`, 14–15, la pinta negra. El ancho puede variar en aristas con normales discontinuas o casi paralelas a la mirada.
+- El stencil del 1.4 deja ver solo la parte expandida que cae fuera de los coches, y `FragmentShader.glsl`, 18–20, la pinta negra. El ancho puede variar en aristas con normales discontinuas o casi paralelas a la mirada.
 
 > **Prueba práctica**<br>
 > En seguimiento, activa y desactiva «Estilo comic». Selecciona después el otro vehículo y pulsa el fondo. El anterior recupera el sombreado general y desaparece el marcador al deseleccionar.
