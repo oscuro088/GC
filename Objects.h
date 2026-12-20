@@ -124,13 +124,15 @@ public: // Atributos de la clase
 
         // Handles de los attributes y uniforms
         int aPositionLocation;
-        int aNormalLocation;
+        int aNormalLocation, aUVLocation;
         int uProjectionMatrixLocation;
         int uMVMatrixLocation;
 		int uInvVistaLocation;
 		int uColorLocation;
 		int uLucesLocation, uAmbienteLocation;
         int uReferenciaLocation, uSombreadoLocation, uMaterialLocation, uBordeLocation;
+        int uUsarTexturaLocation;
+        GLuint texturaParque, texturaFachada, texturaAsfalto;
 
 		glm::mat4 projectionMatrix; // Almacena la matriz de proyección
         glm::mat4 viewMatrix;       // Almacena la matriz de la vista (cámara)
@@ -148,7 +150,7 @@ public: // Atributos de la clase
 
         float   xy_aspect;
         int     last_x, last_y;
-        int     clicX, clicY, estiloComic;
+        int     clicX, clicY, estiloComic, texturas;
 
         // live variables usadas por GLUI en TGui
         int     modoDibujo, caraFrontal, sombreado;

@@ -2,16 +2,17 @@
 
 uniform mat4 u_ProjectionMatrix;
 uniform mat4 u_InvVista;
-uniform vec4 u_Color;
+
 uniform vec3 u_Material;  // kd, ks y exponente
 uniform bool u_Referencia;
 uniform int u_Sombreado;
 uniform float u_Ambiente;
 uniform vec4 u_Luces[3];  // XYZ en la escena e intensidad en W
 
-vec4 iluminar(vec4 vista, vec3 normal)
+// X multiplica el color base. Y añade el brillo blanco.
+vec2 iluminar(vec4 vista, vec3 normal)
 {
-    if (u_Referencia) return u_Color;
+    if (u_Referencia) return vec2(1.0, 0.0);
 
     // Iluminar en coordenadas globales para que el zoom no cambie las distancias.
     vec3 P = (u_InvVista * vista).xyz;
@@ -42,7 +43,7 @@ vec4 iluminar(vec4 vista, vec3 normal)
     if (u_Sombreado == 3) {
         // Cuatro bandas de luz directa conservando el color de la carrocería.
         float nivel = floor(min(difusaTotal + brillo, 1.0) * 3.0 + 0.5) / 3.0;
-        return vec4(u_Color.rgb * (u_Ambiente + nivel), u_Color.a);
+        return vec2(u_Ambiente + nivel, 0.0);
     }
-    return vec4(u_Color.rgb * (u_Ambiente + difusaTotal) + vec3(brillo), u_Color.a);
+    return vec2(u_Ambiente + difusaTotal, brillo);
 }

@@ -1,6 +1,6 @@
 # CarGL · Checklist de la práctica 2
 
-**14 de 16 apartados obligatorios completos.** Las casillas se marcan cuando se pueden demostrar todos los requisitos del apartado. «Parcial» indica qué funciona y qué falta. La numeración sigue el [enunciado de la práctica](GC___Práctica_2__Programación_con_OpenGL__CarGL.pdf).
+**15 de 16 apartados obligatorios completos.** Las casillas se marcan cuando se pueden demostrar todos los requisitos del apartado. «Parcial» indica qué funciona y qué falta. La numeración sigue el [enunciado de la práctica](GC___Práctica_2__Programación_con_OpenGL__CarGL.pdf).
 
 ## Escena, vehículos y cámaras
 
@@ -24,8 +24,8 @@
 - [x] **1.12 · Iluminación ambiental.** En «Luces», apaga las tres luces puntuales y varía «Ambiente» entre 0 y 1 para aislar su efecto. El valor inicial es 0,15.
 - [x] **1.13 · Fuentes de luz.** Despliega «Luz 1», «Luz 2» o «Luz 3». Cada luz tiene encendido, intensidad de 0 a 1 y coordenadas X, Y, Z de −100 a 100. Prueba a moverlas de una en una con la vista en planta.
 - [x] **1.14 · Materiales.** La pintura, el caucho, el metal y las superficies mates tienen distinta reflexión difusa, intensidad especular y concentración del brillo. Con «Estilo comic» desactivado, elige Phong y mueve una luz sobre el coche y compara la carrocería, las ruedas, las farolas y el suelo.
-- [ ] **1.15 · Texturas de color.** El cargador 3DS lee coordenadas UV. Falta comprobar los mapas UV de los modelos, cargar las imágenes y aplicar las texturas en los shaders.
-- [x] **1.16 · Sombreado.** Desactiva «Estilo comic». En «Propiedades → Sombreado», alterna entre Plano, Gouraud y Phong con el modo sólido y la cámara de seguimiento. Observa el asfalto bajo el coche naranja. Plano mantiene un color por triángulo, Gouraud interpola los colores de los vértices y Phong calcula la luz en cada fragmento con la normal interpolada y normalizada.
+- [x] **1.15 · Texturas de color.** Acércate a la fuente y alterna «Propiedades → Texturas». Comprueba la tierra con hojas del parque, el estuco de las fachadas y el asfalto. Las ventanas y las aceras mantienen su color. Las UV se definieron en Blender y se exportaron en los tres modelos 3DS.
+- [x] **1.16 · Sombreado.** Desactiva «Estilo comic». En «Propiedades → Sombreado», alterna entre Plano, Gouraud y Phong con el modo sólido y la cámara de seguimiento. Observa el asfalto bajo el coche naranja. Plano mantiene una iluminación por triángulo, Gouraud interpola los factores de iluminación de los vértices y Phong calcula la luz en cada fragmento con la normal interpolada y normalizada.
 
 ## Ampliaciones opcionales
 
@@ -52,6 +52,6 @@
 
 ## Entrega y revisión
 
-- [ ] Compilar en Windows con Code::Blocks y comprobar que el ejecutable entregado corresponde al código final y encuentra los modelos y shaders.
+- [ ] Compilar en Windows con Code::Blocks y comprobar que el ejecutable entregado corresponde al código final y encuentra los modelos, shaders y texturas.
 - [ ] Preparar el informe breve en PDF y entregar en Moodle el código, el ejecutable y el informe.
 - [ ] Demostrar y explicar los apartados en la revisión presencial. El enunciado fija la entrega en la semana del 14 al 18 de diciembre.

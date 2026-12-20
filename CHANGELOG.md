@@ -2,6 +2,14 @@
 
 Este archivo recoge los cambios realizados con Codex. Añade cada cambio al historial en el mismo commit que lo incorpora, con la fecha y un resumen breve.
 
+## 2026-12-20
+
+### Texturas del parque, las fachadas y la carretera (apartado 1.15)
+
+- Se ajustaron en Blender las coordenadas UV de `parque.3ds`, `piso.3ds` y `carretera.3ds`. Las ventanas, la cubierta y la acera conservan el color original. Se mantienen las posiciones y el orden de los triángulos.
+- Se incorporaron los tres mapas de color de Poly Haven a 1K. La escena los carga una sola vez y los combina con la iluminación de Plano, Gouraud y Phong. La casilla «Propiedades → Texturas» permite comparar el resultado con los colores originales.
+- Se actualizaron la checklist y la guía rápida. En [Texturas](Texturas/README.md) se indican el origen y la asignación de los mapas.
+
 ## 2026-12-19
 
 ### Guía de estudio de la órbita

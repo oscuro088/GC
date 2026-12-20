@@ -356,7 +356,27 @@ void __fastcall TPrimitiva::Render(int seleccion, bool reflejo)
                 glVertexAttribPointer(escena.aPositionLocation, POSITION_COMPONENT_COUNT, GL_FLOAT, false, STRIDE, 0);
                 glVertexAttribPointer(escena.aNormalLocation, NORMAL_COMPONENT_COUNT, GL_FLOAT, false, STRIDE,
                                       reinterpret_cast<const void*>(POSITION_COMPONENT_COUNT * sizeof(float)));
+
+                GLuint textura = 0;
+                if (escena.texturas) {
+                    if (tipo == PARQUE_ID) textura = escena.texturaParque;
+                    if (tipo == PISO_ID)   textura = escena.texturaFachada;
+                    if (tipo == CALLES_ID) textura = escena.texturaAsfalto;
+                }
+                if (textura) {
+                    glBindTexture(GL_TEXTURE_2D, textura);
+                    glUniform1i(escena.uUsarTexturaLocation, 1);
+                    glEnableVertexAttribArray(escena.aUVLocation);
+                    // En el VBO, las UV siguen a los seis floats de posición y normal.
+                    glVertexAttribPointer(escena.aUVLocation, UV_COMPONENT_COUNT, GL_FLOAT, false, STRIDE,
+                                          reinterpret_cast<const void*>(6 * sizeof(float)));
+                }
                 glDrawArrays(GL_TRIANGLES, 0, num_vertices0);
+                if (textura) {
+                    glDisableVertexAttribArray(escena.aUVLocation);
+                    glUniform1i(escena.uUsarTexturaLocation, 0);
+                    glBindTexture(GL_TEXTURE_2D, 0);
+                }
                 glBindBuffer(GL_ARRAY_BUFFER, 0);
             }
             break;
@@ -412,6 +432,7 @@ TEscena::TEscena() {
     seleccion = 1;
     clicX = -1;
     estiloComic = 1;
+    texturas = 1;
     num_cars = 0;
 
     show_car = 1;
@@ -449,6 +470,31 @@ TEscena::TEscena() {
     memcpy(mat_diffuse, mat_diffuse_c, 4*sizeof(float));
     memcpy(mat_specular, mat_specular_c, 4*sizeof(float));
     memcpy(mat_shininess, mat_shininess_c, 1*sizeof(float));
+}
+
+#define STB_IMAGE_IMPLEMENTATION
+#define STBI_ONLY_JPEG
+#include "stb_image.h"
+
+static GLuint CargarTextura(const char *ruta)
+{
+    int ancho, alto, canales;
+    unsigned char *imagen = stbi_load(ruta, &ancho, &alto, &canales, STBI_rgb_alpha);
+    if (!imagen) {
+        std::cerr << "No se pudo cargar " << ruta << std::endl;
+        return 0; // Mantener el color del modelo si falta la imagen.
+    }
+
+    GLuint id;
+    glGenTextures(1, &id);
+    glBindTexture(GL_TEXTURE_2D, id);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, ancho, alto, 0, GL_RGBA, GL_UNSIGNED_BYTE, imagen);
+    glGenerateMipmap(GL_TEXTURE_2D);
+    stbi_image_free(imagen);
+    return id;
 }
 
 void __fastcall TEscena::InitGL()
@@ -491,6 +537,8 @@ void __fastcall TEscena::InitGL()
 
     aPositionLocation=shaderProgram->attrib(A_POSITION);
     aNormalLocation=shaderProgram->attrib(A_NORMAL);
+    aUVLocation=shaderProgram->attrib("a_UV");
+    uUsarTexturaLocation=shaderProgram->uniform("u_UsarTextura");
 
     uProjectionMatrixLocation=shaderProgram->uniform(U_PROJECTIONMATRIX);
     uMVMatrixLocation=shaderProgram->uniform(U_MVMATRIX);
@@ -515,6 +563,14 @@ void __fastcall TEscena::InitGL()
     // Habilitamos el paso de attributes
     glEnableVertexAttribArray(aPositionLocation);
     glEnableVertexAttribArray(aNormalLocation);
+
+    // Cada imagen se carga una vez y se comparte entre las copias del modelo.
+    glActiveTexture(GL_TEXTURE0);
+    glUniform1i(shaderProgram->uniform("u_Textura"), 0);
+    texturaParque = CargarTextura("../../Texturas/brown_mud_leaves_01_diff_1k.jpg");
+    texturaFachada = CargarTextura("../../Texturas/white_stucco_02_diff_1k.jpg");
+    texturaAsfalto = CargarTextura("../../Texturas/asphalt_track_diff_1k.jpg");
+    glBindTexture(GL_TEXTURE_2D, 0);
 
     // Antes de crear las subventanas, GLUI puede devolver un área vacía.
     GLUI_Master.get_viewport_area(&tx, &ty, &tw, &th);
@@ -898,6 +954,7 @@ void __fastcall TGui::Init(int main_window) {
     new GLUI_Checkbox(obj_panel, "Culling", &escena.culling);
     new GLUI_Checkbox(obj_panel, "Z Buffer", &escena.z_buffer);
     new GLUI_Checkbox(obj_panel, "Estilo comic", &escena.estiloComic);
+    new GLUI_Checkbox(obj_panel, "Texturas", &escena.texturas);
 
     /******** Añade controles para las luces ********/
 
