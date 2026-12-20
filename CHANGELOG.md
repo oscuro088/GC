@@ -4,6 +4,10 @@ Este archivo recoge los cambios realizados con Codex. Añade cada cambio al hist
 
 ## 2026-12-20
 
+### Guía de estudio de los soportales y las ventanas
+
+- El apartado 1.15 explica cómo proyectar el estuco sobre los arcos, seleccionar dos texturas en un mismo modelo y calcular el tono del cristal. Se actualizaron los ejemplos, los enlaces y los números de línea del PDF y de la guía en Markdown.
+
 ### Soportales y cristales de los edificios (apartado 1.15)
 
 - Se corrigieron las UV de `piso.3ds`. El estuco cubre los 32 soportes de cada edificio, incluidas las superficies curvas y la cara inferior de los voladizos de la planta baja.
