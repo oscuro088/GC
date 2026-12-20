@@ -4,6 +4,12 @@ Este archivo recoge los cambios realizados con Codex. Añade cada cambio al hist
 
 ## 2026-12-20
 
+### Soportales y cristales de los edificios (apartado 1.15)
+
+- Se corrigieron las UV de `piso.3ds`. El estuco cubre los 32 soportes de cada edificio, incluidas las superficies curvas y la cara inferior de los voladizos de la planta baja.
+- Las ventanas y los accesos acristalados usan el mapa de ventanas de [Modular Factory Facade](https://polyhaven.com/a/modular_factory_facade), de Poly Haven. Un reflejo azulado varía con el punto de vista. Los marcos, la acera y la cubierta conservan su color.
+- La casilla «Texturas» controla los cuatro mapas. Se actualizaron la guía rápida, la checklist y las instrucciones para exportar las UV.
+
 ### Guía de estudio de texturas
 
 - Se explica el recorrido desde las UV exportadas por Blender hasta el color del fragmento. El apartado 1.15 incluye ejemplos de carga, filtrado, repetición y aplicación del mapa a cada superficie.

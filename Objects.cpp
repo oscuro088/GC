@@ -565,6 +565,11 @@ void __fastcall TEscena::InitGL()
     glEnableVertexAttribArray(aNormalLocation);
 
     // Cada imagen se carga una vez y se comparte entre las copias del modelo.
+    // El cristal queda en la unidad 1. La unidad 0 cambia con cada objeto.
+    glActiveTexture(GL_TEXTURE1);
+    glUniform1i(shaderProgram->uniform("u_Cristal"), 1);
+    const GLuint cristal = CargarTextura("../../Texturas/modular_factory_facade_windows_diff_1k.jpg");
+    glUniform1i(shaderProgram->uniform("u_HayCristal"), cristal != 0);
     glActiveTexture(GL_TEXTURE0);
     glUniform1i(shaderProgram->uniform("u_Textura"), 0);
     texturaParque = CargarTextura("../../Texturas/brown_mud_leaves_01_diff_1k.jpg");
